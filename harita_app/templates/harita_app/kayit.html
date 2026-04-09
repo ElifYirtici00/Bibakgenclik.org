@@ -1,0 +1,297 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bi'BAK | Gonullu Kaydi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Mode (Varsayılan) */
+            --primary: #1b4d3e;
+            --secondary: #2d6a4f;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-main: #212529;
+            --text-gray: #6c757d;
+            --input-bg: #ffffff;
+            --input-border: #dee2e6;
+            --error-red: #e53e3e;
+            --success-green: #238636;
+        }
+
+        /* Dark Mode (Anasayfadan gelen tema) */
+        [data-theme="dark"] {
+            --bg-body: #0d1117;
+            --bg-card: #161b22;
+            --text-main: #c9d1d9;
+            --text-gray: #8b949e;
+            --input-bg: #0d1117;
+            --input-border: #30363d;
+            --error-red: #f85149;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        .register-container {
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid var(--input-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .logo-area img {
+            height: 55px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-family: 'Montserrat', sans-serif;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            color: var(--text-main);
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+            input:focus, textarea:focus {
+                border-color: var(--secondary);
+                box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+            }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        #tc-error {
+            color: var(--error-red);
+            font-size: 11px;
+            display: none;
+            margin-top: 5px;
+        }
+
+        .valid-tc {
+            border-color: var(--success-green) !important;
+        }
+
+        .invalid-tc {
+            border-color: var(--error-red) !important;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+            .btn-submit:hover {
+                background-color: var(--secondary);
+                transform: translateY(-1px);
+            }
+
+        .footer-links {
+            margin-top: 25px;
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+            .footer-links a {
+                color: var(--primary);
+                text-decoration: none;
+                font-weight: 600;
+            }
+
+        [data-theme="dark"] .footer-links a {
+            color: #fff;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo-area">
+            <img src="{% static 'harita_app/images/bibak-logo.png' %}" alt="Logo">
+            <h2>Gonullu Kaydi</h2>
+            <p class="subtitle">Sakarya icin bir adim da sen at.</p>
+        </div>
+
+        <form method="POST" id="registerForm">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Kullanici Adi" required>
+            </div>
+
+            <div class="input-group">
+                <input type="email" name="email" placeholder="E-posta Adresiniz" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password" id="password" placeholder="Sifre" required>
+                <span class="toggle-password" onclick="togglePass()">Goster</span>
+            </div>
+
+            <div class="input-group">
+                <input type="text" name="tc_no" id="tc_no" placeholder="T.C. Kimlik No" maxlength="11" required
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                <div id="tc-error">Gecersiz T.C. Kimlik formati!</div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" name="telefon" id="phone" placeholder="Telefon (+90 5xx...)" required>
+            </div>
+
+            <div class="input-group">
+                <textarea name="motivasyon" rows="3" placeholder="Neden gonullu olmak istiyorsunuz?" required></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">Basvuruyu Tamamla</button>
+        </form>
+
+        <div class="footer-links">
+            Zaten hesabiniz var mi? <a href="{% url 'giris_view' %}">Giris Yap</a>
+            <br><br>
+            <a href="{% url 'anasayfa' %}">&#8592; Anasayfaya Don</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+
+        
+        // Şifre Göster/Gizle
+        function togglePass() {
+            const passInput = document.getElementById('password');
+            const toggleText = document.querySelector('.toggle-password');
+            if (passInput.type === "password") {
+                passInput.type = "text";
+                toggleText.innerText = "Gizle";
+            } else {
+                passInput.type = "password";
+                toggleText.innerText = "Goster";
+            }
+        }
+
+        // TC Kimlik Algoritması
+        function validateTC(tc) {
+            if (tc.length !== 11 || tc[0] === '0') return false;
+            let digits = tc.split('').map(Number);
+            let oddSum = digits[0] + digits[2] + digits[4] + digits[6] + digits[8];
+            let evenSum = digits[1] + digits[3] + digits[5] + digits[7];
+            let check10 = ((oddSum * 7) - evenSum) % 10;
+            if (check10 < 0) check10 += 10;
+            if (check10 !== digits[9]) return false;
+            let sum10 = digits.slice(0, 10).reduce((a, b) => a + b, 0);
+            if (sum10 % 10 !== digits[10]) return false;
+            return true;
+        }
+
+        const tcInput = document.getElementById('tc_no');
+        const tcError = document.getElementById('tc-error');
+
+        tcInput.addEventListener('input', function () {
+            if (this.value.length === 11) {
+                if (validateTC(this.value)) {
+                    this.className = 'valid-tc';
+                    tcError.style.display = 'none';
+                } else {
+                    this.className = 'invalid-tc';
+                    tcError.style.display = 'block';
+                }
+            } else {
+                this.className = '';
+                tcError.style.display = 'none';
+            }
+        });
+
+        // Telefon Maskesi
+        const phoneInput = document.getElementById('phone');
+        phoneInput.addEventListener('focus', function () {
+            if (!this.value) this.value = '+90 ';
+        });
+
+        phoneInput.addEventListener('input', function (e) {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 2) {
+                let formatted = '+90 ' + val.substring(2, 5) + ' ' + val.substring(5, 8) + ' ' + val.substring(8, 10) + ' ' + val.substring(10, 12);
+                e.target.value = formatted.trim();
+            }
+        });
+    </script>
+</body>
+</html>
