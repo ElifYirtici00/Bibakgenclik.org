@@ -1,0 +1,223 @@
+/* 1. TEMA DEĞİŞKENLERİ */
+:root {
+    --h-bg-main: #ffffff;
+    --h-bg-sidebar: #f8f9fa;
+    --h-bg-card: #ffffff;
+    --h-text-main: #212529;
+    --h-text-muted: #6c757d;
+    --h-border: #dee2e6;
+    --h-shadow: rgba(0,0,0,0.08);
+    --h-search-bg: #f1f3f5;
+    --h-scrollbar: #dee2e6;
+}
+
+[data-theme="dark"] {
+    --h-bg-main: #0d1117;
+    --h-bg-sidebar: #161b22;
+    --h-bg-card: #21262d;
+    --h-text-main: #c9d1d9;
+    --h-text-muted: #8b949e;
+    --h-border: #30363d;
+    --h-shadow: rgba(0,0,0,0.4);
+    --h-search-bg: #0d1117;
+    --h-scrollbar: #30363d;
+}
+
+/* 2. HARİTA SAYFASINA ÖZEL GENEL AYARLAR */
+/* DİKKAT: Başına html.map-page de ekledik ki hiçbir sızıntı olmasın */
+html.map-page, body.map-page {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 100vh !important;
+    width: 100vw !important;
+    overflow: hidden !important; /* Kaydırma sadece burada kapalı */
+    display: flex !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--h-bg-main);
+    color: var(--h-text-main);
+}
+
+/* 3. YAN MENÜ (SIDEBAR) */
+.map-page .sidebar {
+    width: 350px;
+    height: 100vh;
+    background-color: var(--h-bg-sidebar);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--h-border);
+    z-index: 1000;
+    box-shadow: 4px 0 10px var(--h-shadow);
+}
+
+.brand-container {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--h-border);
+}
+
+.brand-logo {
+    width: 45px;
+    height: 45px;
+}
+
+.brand-details h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #1b4d3e;
+}
+
+[data-theme="dark"] .brand-details h2 {
+    color: #1b4d3e;
+}
+
+.brand-details p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--h-text-muted);
+}
+
+/* 4. İSTATİSTİKLER VE ARAMA */
+.stats-container {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+}
+
+.stat-box {
+    flex: 1;
+    background: var(--h-bg-card);
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--h-border);
+}
+
+    .stat-box strong {
+        display: block;
+        font-size: 18px;
+        color: var(--h-text-main);
+    }
+
+    .stat-box span {
+        font-size: 11px;
+        color: var(--h-text-muted);
+    }
+
+    .stat-box.danger strong {
+        color: #f85149;
+    }
+
+.search-bar {
+    margin: 0 15px 15px 15px;
+    padding: 12px;
+    background: var(--h-search-bg);
+    border: 1px solid var(--h-border);
+    border-radius: 8px;
+    color: var(--h-text-main);
+    outline: none;
+}
+
+/* 5. LİSTE ALANI VE KARTLAR */
+.list-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.person-card {
+    background: var(--h-bg-card);
+    border: 1px solid var(--h-border);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 12px;
+    color: var(--h-text-main);
+    cursor: pointer;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.card-body-text {
+    font-size: 13px;
+    color: var(--h-text-muted);
+}
+
+/* Durum Şeritleri */
+.status-red {
+    border-left: 5px solid #f85149;
+}
+
+.status-green {
+    border-left: 5px solid #238636;
+}
+
+.status-orange {
+    border-left: 5px solid #d29922;
+}
+
+/* Badge (Rozet) */
+.badge {
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.badge-danger {
+    background: rgba(248, 81, 73, 0.15);
+    color: #f85149;
+}
+
+.badge-success {
+    background: rgba(35, 134, 54, 0.15);
+    color: #3fb950;
+}
+
+/* 6. HARİTA */
+.map-page #map {
+    flex: 1;
+    height: 100vh;
+    background: #e5e3df !important;
+    z-index: 1;
+    position: relative;
+}
+
+/* 7. POPUP VE DİĞERLERİ */
+.custom-popup .leaflet-popup-content-wrapper {
+    background: var(--h-bg-card);
+    color: var(--h-text-main);
+    border-radius: 12px;
+}
+
+.btn-mark-visited {
+    background: #238636;
+    color: white;
+    border: none;
+    padding: 10px;
+    width: 100%;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+
+.logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    margin: 10px 15px;
+    background: var(--h-bg-card);
+    color: #f85149;
+    text-decoration: none;
+    border-radius: 6px;
+    border: 1px solid var(--h-border);
+}

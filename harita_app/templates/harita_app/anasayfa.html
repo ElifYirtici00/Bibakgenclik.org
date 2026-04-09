@@ -1,0 +1,350 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bi'BAK | Sakarya Gönüllülük Platformu</title>
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'harita_app/css/anasayfa.css' %}">
+
+    <style>
+        :root {
+            --primary: #1b4d3e;
+            --secondary: #2d6a4f;
+            --bg-page: #ffffff;
+            --bg-light-sec: #f8f9fa;
+            --text-p: #444444;
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --hero-title-white: #ffffff;
+            --hero-desc-white: rgba(255, 255, 255, 0.9);
+            --footer-bg: #1b4d3e;
+        }
+
+        [data-theme="dark"] {
+            --bg-page: #0d1117;
+            --bg-light-sec: #161b22;
+            --text-p: #c9d1d9;
+            --nav-bg: rgba(13, 17, 23, 0.95);
+            --primary: #2d6a4f;
+            --footer-bg: #0d1117;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-p);
+            transition: background-color 0.3s, color 0.3s;
+            margin: 0;
+            overflow-y: auto !important;
+        }
+
+        /* Navigasyon ve Butonlar */
+        .navbar {
+            background: var(--nav-bg) !important;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 10px 0;
+        }
+
+        .nav-auth {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background-color: var(--primary) !important;
+            color: white !important;
+            padding: 8px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+            .nav-btn:hover {
+                background-color: var(--secondary) !important;
+                transform: translateY(-2px);
+            }
+
+        /* Bölüm Standartları */
+        .content-section {
+            padding: 80px 10%;
+            text-align: center;
+        }
+
+            .content-section h2 {
+                font-size: 2.5rem;
+                margin-bottom: 30px;
+                font-family: 'Montserrat', sans-serif;
+                color: var(--primary) !important;
+            }
+
+            .content-section p {
+                font-size: 1.1rem;
+                line-height: 1.8;
+                max-width: 850px;
+                margin: 0 auto;
+            }
+
+        /* Proje Kartları */
+        .project-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .project-card {
+            background: var(--bg-light-sec);
+            padding: 30px;
+            border-radius: 15px;
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+            .project-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            }
+
+            .project-card i {
+                font-size: 2.5rem;
+                color: var(--secondary);
+                margin-bottom: 20px;
+            }
+
+        /* Footer */
+        .footer-section {
+            background-color: var(--footer-bg);
+            color: white;
+            padding: 60px 10% 20px 10%;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-box h3 {
+            color: white !important;
+            margin-bottom: 20px;
+        }
+
+        .footer-box a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+            .footer-box a:hover {
+                color: white;
+                padding-left: 5px;
+            }
+
+        .theme-switch {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" style="font-weight: bold; font-size: 24px; color: var(--primary);">bi'<span>BAK</span></div>
+            <div class="nav-links-center">
+                <a href="/">Anasayfa</a>
+                <a href="#vizyon">Vizyonumuz</a>
+                <a href="#surec">Süreç</a>
+                <a href="#projeler">Projelerimiz</a>
+                <a href="#iletisim">İletişim</a>
+            </div>
+            <div class="nav-auth">
+                <button id="theme-toggle" class="theme-switch" onclick="toggleTheme()">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+                <a href="{% url 'kayit_view' %}" class="nav-btn">
+                    <i class="fa-solid fa-heart"></i> Gönüllü Ol
+                </a>
+
+                <a href="{% url 'giris_view' %}" class="nav-btn">
+                    <i class="fa-solid fa-user"></i> Giriş
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section" style="background-color: var(--primary) !important; padding: 100px 20px; text-align: center; color: white; display: flex; flex-direction: column; align-items: center;">
+
+        <span style="opacity: 0.8; letter-spacing: 2px; text-transform: uppercase; font-size: 1rem; display: block; margin-bottom: 20px;">
+            Sakarya Gönüllülük Hareketi
+        </span>
+
+        <h1 style="margin: 0; font-family: 'Montserrat', sans-serif; line-height: 1.1;">
+            <span style="font-size: 5rem; display: block; font-weight: 800; margin-bottom: 10px;">Bi’ bak,</span>
+            <span style="font-size: 3.5rem; display: block; font-weight: 600; opacity: 0.9;">bi’ fark et,</span>
+            <span style="font-size: 3.5rem; display: block; font-weight: 600; opacity: 0.9;">bi’ adım at</span>
+        </h1>
+
+        <p style="font-size: 1.3rem; opacity: 0.9; max-width: 700px; margin: 40px auto 30px; line-height: 1.6;">
+            İhtiyaç sahipleriyle gönüllüleri tek bir noktada buluşturuyoruz.
+        </p>
+
+        <a href="{% url 'harita_view' %}" style="background: white; color: var(--primary); padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block; font-size: 1.1rem; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            İhtiyaçlara Bak <i class="fa-solid fa-arrow-right" style="margin-left: 10px;"></i>
+        </a>
+    </header>
+
+    <section class="stats-bar" style="display: flex; justify-content: center; gap: 80px; padding: 60px 20px; background: var(--bg-light-sec);">
+        <div class="stat-item"><strong style="font-size: 2.5rem; color: var(--primary); display: block;">150+</strong><span>Aktif Yardım</span></div>
+        <div class="stat-item"><strong style="font-size: 2.5rem; color: var(--primary); display: block;">45</strong><span>Kayıtlı Gönüllü</span></div>
+        <div class="stat-item"><strong style="font-size: 2.5rem; color: var(--primary); display: block;">16</strong><span>İlçe Desteği</span></div>
+    </section>
+
+    <section id="vizyon" class="content-section">
+        <h2>Vizyonumuz</h2>
+        <p>Sakarya'da yardımlaşma kültürünü dijitalle harmanlayarak şeffaf, hızlı ve güvenilir bir gönüllülük ağı oluşturuyoruz. Teknolojiyi iyilik için kullanarak her kapıya ulaşmayı amaçlıyoruz.</p>
+    </section>
+
+    <section id="surec" class="content-section" style="background: var(--bg-light-sec); padding: 80px 10%; text-align: center;">
+        <h2 style="font-family: 'Montserrat', sans-serif; color: var(--primary); font-size: 2.5rem; margin-bottom: 50px;">
+            Süreç Nasıl İşler?
+        </h2>
+
+        <div style="display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-top: 40px;">
+
+            <div style="flex: 1; min-width: 250px; max-width: 350px;">
+                <i class="fa-solid fa-user-plus" style="font-size: 3.5rem; color: var(--secondary); margin-bottom: 25px; display: block;"></i>
+                <h3 style="font-weight: 600; margin-bottom: 15px;">Gönüllü Ol</h3>
+                <p style="font-size: 1rem; line-height: 1.6; opacity: 0.8;">
+                    Platformumuza kayıt olarak Sakarya gönüllü ağının bir parçası ol.
+                </p>
+            </div>
+
+            <div style="flex: 1; min-width: 250px; max-width: 350px;">
+                <i class="fa-solid fa-map-location-dot" style="font-size: 3.5rem; color: var(--secondary); margin-bottom: 25px; display: block;"></i>
+                <h3 style="font-weight: 600; margin-bottom: 15px;">Haritayı İncele</h3>
+                <p style="font-size: 1rem; line-height: 1.6; opacity: 0.8;">
+                    Yardım bekleyen gerçek ihtiyaç noktalarını harita üzerinden keşfet.
+                </p>
+            </div>
+
+            <div style="flex: 1; min-width: 250px; max-width: 350px;">
+                <i class="fa-solid fa-handshake-angle" style="font-size: 3.5rem; color: var(--secondary); margin-bottom: 25px; display: block;"></i>
+                <h3 style="font-weight: 600; margin-bottom: 15px;">Destek Ol</h3>
+                <p style="font-size: 1rem; line-height: 1.6; opacity: 0.8;">
+                    İhtiyaca en uygun desteği seç ve doğrudan yardıma başla.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="projeler" class="content-section">
+        <h2>Projelerimiz</h2>
+        <p>Toplumsal fayda sağlamak adına yürüttüğümüz ve planladığımız temel projelerimiz.</p>
+        <div class="project-grid">
+            <div class="project-card">
+                <i class="fa-solid fa-person-cane"></i>
+                <h3>Yaşlılara Vefa</h3>
+                <p>Yalnız yaşayan büyüklerimizin market, eczane veya refakat gibi ihtiyaçlarını harita üzerinden takip edip karşılıyoruz.</p>
+            </div>
+            <div class="project-card">
+                <i class="fa-solid fa-paw"></i>
+                <h3>Can Dostlar</h3>
+                <p>Şehrimizdeki sokak hayvanlarının beslenme ve barınma ihtiyaçlarını gönüllü ağıyla koordine ediyoruz (Yakında).</p>
+            </div>
+            <div class="project-card">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h3>Eğitim Köprüsü</h3>
+                <p>Öğrencilerin kırtasiye veya kaynak kitap ihtiyaçlarını hayırseverlerle buluşturuyoruz (Yakında).</p>
+            </div>
+        </div>
+    </section>
+
+    <footer id="iletisim" class="footer-section">
+        <div class="footer-container">
+            <div class="footer-box">
+                <h3 style="font-size: 1.5rem; font-weight: bold;">bi'BAK</h3>
+                <p>Sakarya'da gönüllülük bilincini artırmak ve ihtiyaç sahiplerine daha hızlı ulaşmak için geliştirilmiş yerel bir sosyal sorumluluk projesidir.</p>
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <a href="#" style="font-size: 1.5rem;"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" style="font-size: 1.5rem;"><i class="fa-brands fa-twitter"></i></a>
+                </div>
+            </div>
+            <div class="footer-box">
+                <h3>Hızlı Menü</h3>
+                <a href="/">Anasayfa</a>
+                <a href="#vizyon">Vizyonumuz</a>
+                <a href="#surec">Süreç</a>
+                <a href="#projeler">Projelerimiz</a>
+            </div>
+            <div class="footer-box">
+                <h3>İletişim</h3>
+                <p><i class="fa-solid fa-location-dot" style="margin-right: 10px;"></i> Sakarya, Türkiye</p>
+                <p><i class="fa-solid fa-envelope" style="margin-right: 10px;"></i> info@bibak-sakarya.com</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; opacity: 0.6;">
+            &copy; 2024 bi'BAK Sakarya Gönüllülük Hareketi. Tüm Hakları Saklıdır.
+        </div>
+    </footer>
+
+    <script>
+        window.onload = function () {
+            const themeBtn = document.querySelector('#theme-toggle i');
+            if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                themeBtn.className = 'fa-solid fa-sun';
+            }
+        };
+
+        function toggleTheme() {
+            const htmlElement = document.documentElement;
+            const themeBtn = document.querySelector('#theme-toggle i');
+            if (htmlElement.getAttribute('data-theme') === 'dark') {
+                htmlElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeBtn.className = 'fa-solid fa-moon';
+            } else {
+                htmlElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeBtn.className = 'fa-solid fa-sun';
+            }
+        }
+    </script>
+</body>
+</html>

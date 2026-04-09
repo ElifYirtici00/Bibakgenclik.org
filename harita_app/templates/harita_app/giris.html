@@ -1,0 +1,233 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bi'BAK | Gonullu Girisi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Mode (Varsayılan) */
+            --primary: #1b4d3e;
+            --secondary: #2d6a4f;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-main: #212529;
+            --text-gray: #6c757d;
+            --input-bg: #ffffff;
+            --input-border: #dee2e6;
+            --error-bg: #fff5f5;
+            --error-text: #e53e3e;
+        }
+
+        /* Dark Mode (Local Storage'dan tetiklenir) */
+        [data-theme="dark"] {
+            --bg-body: #0d1117;
+            --bg-card: #161b22;
+            --text-main: #c9d1d9;
+            --text-gray: #8b949e;
+            --input-bg: #0d1117;
+            --input-border: #30363d;
+            --error-bg: rgba(248, 81, 73, 0.1);
+            --error-text: #f85149;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .login-container {
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid var(--input-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            transition: transform 0.3s ease, background-color 0.3s;
+        }
+
+        .logo-area img {
+            height: 65px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-family: 'Montserrat', sans-serif;
+            margin-bottom: 30px;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+            h2 span {
+                color: var(--secondary);
+            }
+
+        /* Hata Kutusu */
+        .error-box {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--error-text);
+            margin-bottom: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: slideDown 0.3s ease;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            color: var(--text-main);
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.2s;
+        }
+
+            input:focus {
+                border-color: var(--secondary);
+                box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+            }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+
+            .btn-login:hover {
+                background-color: var(--secondary);
+                transform: translateY(-1px);
+            }
+
+        .btn-register {
+            display: block;
+            text-decoration: none;
+            color: var(--text-gray);
+            font-size: 14px;
+            border: 1px solid var(--input-border);
+            padding: 12px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+            .btn-register:hover {
+                background-color: rgba(45, 106, 79, 0.05);
+                color: var(--secondary);
+                border-color: var(--secondary);
+            }
+
+        .back-link {
+            margin-top: 25px;
+        }
+
+            .back-link a {
+                color: var(--text-gray);
+                text-decoration: none;
+                font-size: 13px;
+                transition: 0.2s;
+            }
+
+                .back-link a:hover {
+                    color: var(--primary);
+                }
+
+        /* Animasyonlar */
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            20%, 60% {
+                transform: translateX(-5px);
+            }
+
+            40%, 80% {
+                transform: translateX(5px);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container {% if hata %}shake{% endif %}">
+        <div class="logo-area">
+            <img src="{% static 'harita_app/images/bibak-logo.png' %}" alt="Logo">
+            <h2>bi'<span>BAK</span></h2>
+        </div>
+
+        {% if hata %}
+        <div class="error-box">
+            <svg style="width:18px; height:18px; margin-right:10px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>{{ hata }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Kullanici Adi" required>
+            <input type="password" name="password" placeholder="Sifre" required>
+            <button type="submit" class="btn-login">Giris Yap</button>
+            <a href="{% url 'kayit_view' %}" class="btn-register">Gonullu Olmak Istiyorum</a>
+        </form>
+
+        <div class="back-link">
+            <a href="{% url 'anasayfa' %}">&#8592; Anasayfaya Don</a>
+        </div>
+    </div>
+
+    <script>
+        // Sayfa yüklenir yüklenmez çalışır
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            // Eğer kullanıcı daha önce ELİYLE dark seçtiyse uygula
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+            // Seçmediyse veya 'light' seçtiyse müdahale etme, varsayılan aydınlık kalacaktır.
+        })();
+    </script>
+</body>
+</html>
