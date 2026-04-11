@@ -1,21 +1,26 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="tr">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>bi'BAK | Ziyaret Kaydı</title>
-	<link rel="stylesheet" href="{% static 'harita_app/css/ziyaret.css' %}?v=2.1">
+	<script>
+		(function () {
+			const savedTheme = localStorage.getItem("theme") || "light";
+			document.documentElement.setAttribute("data-theme", savedTheme);
+		})();
+	</script>
+	<link rel="stylesheet" href="{% static 'harita_app/css/ziyaret.css' %}?v=2.2">
 
 	<style>
-		/* Sadece bu sayfaya özel ortalama ayarı */
 		body.form-page {
 			display: flex;
 			justify-content: center;
 			align-items: center;
 			min-height: 100vh;
 			margin: 0;
-			background-color: var(--h-bg-main);
+			background-color: var(--bg-page);
 		}
 	</style>
 </head>
@@ -31,11 +36,14 @@
 		<form method="POST" enctype="multipart/form-data">
 			{% csrf_token %}
 
-			<label style="font-size: 13px; color: var(--h-text-muted); margin-bottom: -10px;">Duygu ve Düşünceleriniz</label>
+			<label style="font-size: 13px; color: var(--text-muted); margin-bottom: -10px;">Duygu ve Düşünceleriniz</label>
 			<textarea name="aciklama" placeholder="Bugün neler yaptınız? Nasıl hissettiniz?" required></textarea>
 
-			<label style="font-size: 13px; color: var(--h-text-muted); margin-bottom: -10px;">Fotoğraf Ekle</label>
-			<input type="file" name="images" multiple required>
+			<label style="font-size: 13px; color: var(--text-muted); margin-bottom: -10px;">Fotoğraf Ekle</label>
+			<input type="file" id="images" name="images" accept="image/*" multiple required>
+			<p class="file-help-text">Yeni dosya seçtiğinizde eskiler korunur. Toplam en fazla 5 fotoğraf ekleyebilirsiniz.</p>
+			<p id="file-selection-info" class="file-selection-info">Henüz fotoğraf seçilmedi.</p>
+			<ul id="file-selection-list" class="file-selection-list" hidden></ul>
 
 			<button type="submit">Ziyareti Kaydet</button>
 
@@ -44,24 +52,99 @@
 			</a>
 		</form>
 	</div>
-	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-	{% if messages %}
 	<script>
-        {% for message in messages %}
-            Swal.fire({
-                title: 'Başarılı!',
-                text: "{{ message }}",
-                icon: 'success',
-                confirmButtonText: 'Tamam',
-                confirmButtonColor: '#238636',
-                timer: 3000, // 3 saniye sonra otomatik kapanır
-                timerProgressBar: true
-            });
-        {% endfor %}
+		const form = document.querySelector("form");
+		const imageInput = document.getElementById("images");
+		const fileInfo = document.getElementById("file-selection-info");
+		const fileList = document.getElementById("file-selection-list");
+		const maxFiles = 5;
+		let selectedFiles = [];
+
+		function fileKey(file) {
+			return `${file.name}-${file.size}-${file.lastModified}`;
+		}
+
+		function syncInputFiles() {
+			const dataTransfer = new DataTransfer();
+			selectedFiles.forEach((file) => dataTransfer.items.add(file));
+			imageInput.files = dataTransfer.files;
+		}
+
+		function renderSelectedFiles() {
+			fileList.innerHTML = "";
+
+			if (selectedFiles.length === 0) {
+				fileInfo.textContent = "Henüz fotoğraf seçilmedi.";
+				fileList.hidden = true;
+				return;
+			}
+
+			fileInfo.textContent = selectedFiles.length === 1
+				? "1 fotoğraf seçildi."
+				: `${selectedFiles.length} fotoğraf seçildi.`;
+
+			selectedFiles.forEach((file, index) => {
+				const item = document.createElement("li");
+				item.className = "file-selection-item";
+
+				const nameSpan = document.createElement("span");
+				nameSpan.textContent = file.name;
+
+				const removeButton = document.createElement("button");
+				removeButton.type = "button";
+				removeButton.className = "file-remove-button";
+				removeButton.textContent = "Kaldir";
+				removeButton.addEventListener("click", () => {
+					selectedFiles = selectedFiles.filter((_, fileIndex) => fileIndex !== index);
+					syncInputFiles();
+					renderSelectedFiles();
+				});
+
+				item.appendChild(nameSpan);
+				item.appendChild(removeButton);
+				fileList.appendChild(item);
+			});
+
+			fileList.hidden = false;
+		}
+
+		imageInput.addEventListener("change", function () {
+			const incomingFiles = Array.from(this.files || []);
+			const existingKeys = new Set(selectedFiles.map(fileKey));
+
+			incomingFiles.forEach((file) => {
+				if (selectedFiles.length >= maxFiles) {
+					return;
+				}
+
+				const key = fileKey(file);
+				if (!existingKeys.has(key)) {
+					selectedFiles.push(file);
+					existingKeys.add(key);
+				}
+			});
+
+			syncInputFiles();
+			renderSelectedFiles();
+		});
+
+		form.addEventListener("submit", function (event) {
+			if (selectedFiles.length === 0) {
+				event.preventDefault();
+				fileInfo.textContent = "Lutfen en az 1 fotoğraf seçin.";
+				fileList.hidden = true;
+				return;
+			}
+
+			if (selectedFiles.length > maxFiles) {
+				event.preventDefault();
+				fileInfo.textContent = "En fazla 5 fotoğraf yükleyebilirsiniz.";
+				return;
+			}
+
+			syncInputFiles();
+		});
 	</script>
-	{% endif %}
 
 </body>
-
 </html>
