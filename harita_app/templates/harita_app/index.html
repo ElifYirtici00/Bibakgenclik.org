@@ -35,7 +35,17 @@
     </div>
     {% endif %}
 
-    <div class="sidebar">
+    <button type="button" class="mobile-sidebar-toggle" id="mobileSidebarToggle" aria-controls="sidebar" aria-expanded="false">
+        <i class="fa-solid fa-list"></i>
+        <span>Listeyi Aç</span>
+    </button>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="sidebar" id="sidebar">
+        <button type="button" class="sidebar-handle" id="sidebarHandle" aria-label="Liste panelini aç veya kapat">
+            <span></span>
+        </button>
         <div class="brand-container">
             <a href="/" style="text-decoration: none; display: flex; align-items: center; gap: 12px;">
                 <img src="{% static 'harita_app/images/bibak-logo.png' %}" class="brand-logo" alt="bi'BAK Logo">
@@ -120,6 +130,46 @@
         loadMapTiles();
 
         let markers = {};
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+        const sidebarHandle = document.getElementById('sidebarHandle');
+
+        function isMobileLayout() {
+            return window.innerWidth <= 900;
+        }
+
+        function setSidebarOpenState(isOpen) {
+            if (!isMobileLayout()) {
+                sidebar.classList.remove('is-open');
+                document.body.classList.remove('sidebar-open');
+                mobileSidebarToggle.setAttribute('aria-expanded', 'false');
+                mobileSidebarToggle.querySelector('span').textContent = 'Listeyi Aç';
+                return;
+            }
+
+            sidebar.classList.toggle('is-open', isOpen);
+            document.body.classList.toggle('sidebar-open', isOpen);
+            mobileSidebarToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            mobileSidebarToggle.querySelector('span').textContent = isOpen ? 'Haritaya Dön' : 'Listeyi Aç';
+        }
+
+        mobileSidebarToggle.addEventListener('click', function () {
+            setSidebarOpenState(!sidebar.classList.contains('is-open'));
+        });
+
+        sidebarHandle.addEventListener('click', function () {
+            setSidebarOpenState(!sidebar.classList.contains('is-open'));
+        });
+
+        sidebarBackdrop.addEventListener('click', function () {
+            setSidebarOpenState(false);
+        });
+
+        window.addEventListener('resize', function () {
+            setSidebarOpenState(sidebar.classList.contains('is-open'));
+            setTimeout(() => map.invalidateSize(), 250);
+        });
 
         /* --- 2. ZİYARET KAYDETME ---
         function ziyaretKaydet(id) {
@@ -172,6 +222,10 @@
             const targetCenter = map.unproject(targetCenterPoint, targetZoom);
 
             map.flyTo(targetCenter, targetZoom, { animate: true, duration: 1.5 });
+
+            if (isMobileLayout()) {
+                setSidebarOpenState(false);
+            }
 
 			const ziyaretAcikMi = color === "red" || color === "orange";
 			let actionElement = ziyaretAcikMi ?
@@ -268,6 +322,8 @@
                 toast.remove();
             }, 4100 + (index * 120));
         });
+
+        setSidebarOpenState(false);
     </script>
 </body>
 </html>
