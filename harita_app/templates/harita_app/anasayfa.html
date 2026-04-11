@@ -68,6 +68,7 @@
             transition: background-color 0.3s, color 0.3s;
             margin: 0;
             overflow-y: auto !important;
+            overflow-x: hidden;
         }
 
         /* Navigasyon ve Butonlar */
@@ -84,6 +85,18 @@
             display: flex;
             align-items: center;
             gap: 12px;
+        }
+
+        .nav-menu-toggle {
+            display: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            border: 1px solid var(--theme-switch-border);
+            background: transparent;
+            color: var(--primary);
+            font-size: 18px;
+            cursor: pointer;
         }
 
         .nav-btn {
@@ -205,6 +218,10 @@
             color: var(--text-p);
         }
 
+        .nav-panel {
+            display: contents;
+        }
+
         .project-card h3,
         .process-step h3,
         .footer-box p,
@@ -272,6 +289,13 @@
             background: var(--bg-light-sec);
         }
 
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
         .stat-item strong {
             font-size: 2.5rem;
             color: var(--primary);
@@ -336,22 +360,53 @@
 
             .nav-container {
                 flex-wrap: wrap;
-                gap: 14px;
+                gap: 12px;
                 padding: 0 16px;
             }
 
-            .nav-links-center {
-                order: 3;
-                width: 100%;
+            .nav-menu-toggle {
+                display: inline-flex;
+                align-items: center;
                 justify-content: center;
+                margin-left: auto;
+            }
+
+            .nav-panel {
+                display: none;
+                width: 100%;
+                flex-direction: column;
                 gap: 16px;
-                flex-wrap: wrap;
+                padding: 16px;
+                border: 1px solid var(--nav-border);
+                border-radius: 18px;
+                background: var(--bg-surface);
+                box-shadow: var(--card-shadow);
+            }
+
+            .nav-panel.is-open {
+                display: flex;
+            }
+
+            .nav-links-center {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 10px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links-center a {
+                width: 100%;
+                padding: 12px 14px;
+                border-radius: 12px;
+                background: var(--bg-light-sec);
             }
 
             .nav-auth {
-                margin-left: auto;
+                margin-left: 0;
+                width: 100%;
                 flex-wrap: wrap;
-                justify-content: flex-end;
+                justify-content: stretch;
             }
 
             .content-section,
@@ -371,7 +426,8 @@
             }
 
             .hero-section {
-                padding: 72px 20px !important;
+                min-height: 72svh;
+                padding: 64px 20px 60px !important;
             }
 
             .hero-eyebrow {
@@ -400,18 +456,29 @@
             }
 
             .stats-bar {
-                flex-direction: column;
-                gap: 22px;
-                align-items: center;
-                padding: 32px 20px;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+                align-items: stretch;
+                padding: 24px 20px;
             }
 
             .stat-item {
                 text-align: center;
+                background: var(--bg-surface);
+                border: 1px solid var(--card-border);
+                border-radius: 18px;
+                padding: 18px 12px;
+                box-shadow: 0 10px 24px rgba(0,0,0,0.06);
             }
 
             .stat-item strong {
                 font-size: 2rem;
+            }
+
+            .stat-item span {
+                font-size: 0.92rem;
+                line-height: 1.4;
             }
 
             .project-grid,
@@ -440,17 +507,14 @@
             }
 
             .nav-auth {
-                width: 100%;
-                margin-left: 0;
-                justify-content: stretch;
                 gap: 10px;
             }
 
             .nav-btn {
-                flex: 1 1 calc(50% - 5px);
+                flex: 1 1 100%;
                 justify-content: center;
-                padding: 10px 12px;
-                font-size: 13px;
+                padding: 12px 14px;
+                font-size: 14px;
             }
 
             .theme-switch {
@@ -460,16 +524,47 @@
                 border: 1px solid var(--theme-switch-border);
             }
 
+            .nav-panel {
+                padding: 14px;
+                border-radius: 16px;
+            }
+
             .hero-heading-main {
-                font-size: 2.35rem;
+                font-size: 2.15rem;
             }
 
             .hero-heading-sub {
-                font-size: 1.6rem;
+                font-size: 1.45rem;
             }
 
             .hero-description {
                 font-size: 0.95rem;
+                max-width: 29ch;
+            }
+
+            .hero-section {
+                min-height: auto;
+                padding: 56px 16px 52px !important;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 18px 16px;
+            }
+
+            .stat-item {
+                padding: 16px 14px;
+                border-radius: 16px;
+            }
+
+            .stat-item strong {
+                font-size: 1.7rem;
+            }
+
+            .content-section,
+            #surec.content-section {
+                padding: 48px 16px !important;
             }
 
             .process-step i,
@@ -498,25 +593,30 @@
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo">bi'<span>BAK</span></div>
-            <div class="nav-links-center">
-                <a href="/">Anasayfa</a>
-                <a href="#vizyon">Vizyonumuz</a>
-                <a href="#surec">Süreç</a>
-                <a href="#projeler">Projelerimiz</a>
-                <a href="#iletisim">İletişim</a>
-            </div>
-            <div class="nav-auth">
-                <button id="theme-toggle" class="theme-switch" onclick="toggleTheme()">
-                    <i class="fa-solid fa-moon"></i>
-                </button>
+            <button id="nav-toggle" class="nav-menu-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav-panel">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div id="nav-panel" class="nav-panel">
+                <div class="nav-links-center">
+                    <a href="/">Anasayfa</a>
+                    <a href="#vizyon">Vizyonumuz</a>
+                    <a href="#surec">Süreç</a>
+                    <a href="#projeler">Projelerimiz</a>
+                    <a href="#iletisim">İletişim</a>
+                </div>
+                <div class="nav-auth">
+                    <button id="theme-toggle" class="theme-switch" onclick="toggleTheme()">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
 
-                <a href="{% url 'kayit_view' %}" class="nav-btn">
-                    <i class="fa-solid fa-heart"></i> Gönüllü Ol
-                </a>
+                    <a href="{% url 'kayit_view' %}" class="nav-btn">
+                        <i class="fa-solid fa-heart"></i> Gönüllü Ol
+                    </a>
 
-                <a href="{% url 'giris_view' %}" class="nav-btn">
-                    <i class="fa-solid fa-user"></i> Giriş
-                </a>
+                    <a href="{% url 'giris_view' %}" class="nav-btn">
+                        <i class="fa-solid fa-user"></i> Giriş
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
@@ -644,6 +744,37 @@
                 themeBtn.className = 'fa-solid fa-sun';
             }
         };
+
+        const navToggle = document.getElementById('nav-toggle');
+        const navPanel = document.getElementById('nav-panel');
+
+        function syncMenuState() {
+            if (window.innerWidth > 900) {
+                navPanel.classList.remove('is-open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+            }
+        }
+
+        navToggle.addEventListener('click', function () {
+            const isOpen = navPanel.classList.toggle('is-open');
+            navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            navToggle.innerHTML = isOpen
+                ? '<i class="fa-solid fa-xmark"></i>'
+                : '<i class="fa-solid fa-bars"></i>';
+        });
+
+        navPanel.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.innerWidth <= 900) {
+                    navPanel.classList.remove('is-open');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                    navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+                }
+            });
+        });
+
+        window.addEventListener('resize', syncMenuState);
 
         function toggleTheme() {
             const htmlElement = document.documentElement;
