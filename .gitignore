@@ -214,3 +214,5 @@ __pycache__/
 venv/
 env/
 *.user
+media/
+staticfiles/

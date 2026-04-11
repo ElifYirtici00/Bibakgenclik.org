@@ -1,4 +1,7 @@
-/* 1. TEMA DEĞİŞKENLERİ */
+* {
+    box-sizing: border-box;
+}
+
 :root {
     --h-bg-main: #ffffff;
     --h-bg-sidebar: #f8f9fa;
@@ -6,9 +9,17 @@
     --h-text-main: #212529;
     --h-text-muted: #6c757d;
     --h-border: #dee2e6;
-    --h-shadow: rgba(0,0,0,0.08);
+    --h-shadow: rgba(0, 0, 0, 0.08);
     --h-search-bg: #f1f3f5;
-    --h-scrollbar: #dee2e6;
+    --h-primary: #1b4d3e;
+    --h-popup-bg: #ffffff;
+    --h-popup-text: #2f3441;
+    --h-popup-title: #33343a;
+    --h-popup-muted: #43464d;
+    --h-popup-soft: #f3f4f7;
+    --h-popup-soft-text: #626875;
+    --h-popup-visited-bg: #edf8ef;
+    --h-popup-visited-text: #2f8f46;
 }
 
 [data-theme="dark"] {
@@ -18,28 +29,35 @@
     --h-text-main: #c9d1d9;
     --h-text-muted: #8b949e;
     --h-border: #30363d;
-    --h-shadow: rgba(0,0,0,0.4);
+    --h-shadow: rgba(0, 0, 0, 0.4);
     --h-search-bg: #0d1117;
-    --h-scrollbar: #30363d;
+    --h-primary: #58a66a;
+    --h-popup-bg: #161b22;
+    --h-popup-text: #d0d7de;
+    --h-popup-title: #f0f6fc;
+    --h-popup-muted: #aeb6c2;
+    --h-popup-soft: #0d1117;
+    --h-popup-soft-text: #9aa4b2;
+    --h-popup-visited-bg: rgba(46, 160, 67, 0.16);
+    --h-popup-visited-text: #7ee787;
 }
 
-/* 2. HARİTA SAYFASINA ÖZEL GENEL AYARLAR */
-/* DİKKAT: Başına html.map-page de ekledik ki hiçbir sızıntı olmasın */
-html.map-page, body.map-page {
-    margin: 0 !important;
-    padding: 0 !important;
-    height: 100vh !important;
-    width: 100vw !important;
-    overflow: hidden !important; /* Kaydırma sadece burada kapalı */
-    display: flex !important;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+html.map-page,
+body.map-page {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--h-bg-main);
     color: var(--h-text-main);
 }
 
-/* 3. YAN MENÜ (SIDEBAR) */
 .map-page .sidebar {
-    width: 350px;
+    width: 380px;
+    min-width: 380px;
     height: 100vh;
     background-color: var(--h-bg-sidebar);
     flex-shrink: 0;
@@ -51,7 +69,7 @@ html.map-page, body.map-page {
 }
 
 .brand-container {
-    padding: 20px;
+    padding: 16px 18px;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -59,80 +77,88 @@ html.map-page, body.map-page {
 }
 
 .brand-logo {
-    width: 45px;
-    height: 45px;
+    width: 38px;
+    height: 38px;
 }
 
 .brand-details h2 {
     margin: 0;
-    font-size: 20px;
-    color: #1b4d3e;
-}
-
-[data-theme="dark"] .brand-details h2 {
-    color: #1b4d3e;
+    font-size: 18px;
+    color: var(--h-primary);
 }
 
 .brand-details p {
     margin: 0;
-    font-size: 11px;
+    font-size: 10px;
     color: var(--h-text-muted);
 }
 
-/* 4. İSTATİSTİKLER VE ARAMA */
 .stats-container {
     display: flex;
     gap: 10px;
-    padding: 15px;
+    padding: 12px 14px;
 }
 
 .stat-box {
     flex: 1;
     background: var(--h-bg-card);
-    padding: 10px;
+    padding: 12px 10px;
     border-radius: 8px;
     text-align: center;
     border: 1px solid var(--h-border);
 }
 
-    .stat-box strong {
-        display: block;
-        font-size: 18px;
-        color: var(--h-text-main);
-    }
+.stat-box strong {
+    display: block;
+    font-size: 16px;
+    color: var(--h-text-main);
+}
 
-    .stat-box span {
-        font-size: 11px;
-        color: var(--h-text-muted);
-    }
+.stat-box span {
+    font-size: 10px;
+    color: var(--h-text-muted);
+}
 
-    .stat-box.danger strong {
-        color: #f85149;
-    }
+.stat-box.danger strong {
+    color: #f85149;
+}
 
 .search-bar {
-    margin: 0 15px 15px 15px;
-    padding: 12px;
+    margin: 0 14px 14px 14px;
+    padding: 10px 12px;
     background: var(--h-search-bg);
     border: 1px solid var(--h-border);
     border-radius: 8px;
     color: var(--h-text-main);
     outline: none;
+    font-size: 13px;
 }
 
-/* 5. LİSTE ALANI VE KARTLAR */
 .list-area {
+    position: relative;
     flex: 1;
     overflow-y: auto;
-    padding: 10px;
+    padding: 8px 10px 10px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    background:
+        linear-gradient(var(--h-bg-sidebar), var(--h-bg-sidebar)) top/100% 14px no-repeat,
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.08), transparent) top/100% 14px no-repeat,
+        linear-gradient(var(--h-bg-sidebar), var(--h-bg-sidebar)) bottom/100% 14px no-repeat,
+        linear-gradient(to top, rgba(0, 0, 0, 0.08), transparent) bottom/100% 14px no-repeat;
+    background-attachment: local, scroll, local, scroll;
+}
+
+.list-area::-webkit-scrollbar {
+    display: none;
 }
 
 .person-card {
     background: var(--h-bg-card);
     border: 1px solid var(--h-border);
     border-radius: 10px;
-    padding: 15px;
-    margin-bottom: 12px;
+    padding: 14px 14px 13px;
+    margin-bottom: 10px;
     color: var(--h-text-main);
     cursor: pointer;
 }
@@ -141,15 +167,29 @@ html.map-page, body.map-page {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.card-header strong {
+    font-size: 15px;
+    line-height: 1.3;
 }
 
 .card-body-text {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--h-text-muted);
+    line-height: 1.35;
 }
 
-/* Durum Şeritleri */
+.card-body-text p {
+    margin: 0 0 4px;
+}
+
+.card-body-text p:last-child {
+    margin-bottom: 0;
+}
+
 .status-red {
     border-left: 5px solid #f85149;
 }
@@ -162,12 +202,19 @@ html.map-page, body.map-page {
     border-left: 5px solid #d29922;
 }
 
-/* Badge (Rozet) */
 .badge {
-    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: fit-content;
+    padding: 3px 8px;
     border-radius: 20px;
-    font-size: 10px;
-    font-weight: bold;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1.1;
+    flex: 0 0 auto;
 }
 
 .badge-danger {
@@ -180,44 +227,372 @@ html.map-page, body.map-page {
     color: #3fb950;
 }
 
-/* 6. HARİTA */
+.badge-warning {
+    background: rgba(210, 153, 34, 0.18);
+    color: #d29922;
+}
+
 .map-page #map {
     flex: 1;
+    min-width: 0;
+    width: auto;
     height: 100vh;
-    background: #e5e3df !important;
+    background: var(--h-search-bg) !important;
     z-index: 1;
     position: relative;
 }
 
-/* 7. POPUP VE DİĞERLERİ */
-.custom-popup .leaflet-popup-content-wrapper {
-    background: var(--h-bg-card);
-    color: var(--h-text-main);
+.custom-popup-wrapper .leaflet-popup-content-wrapper {
+    background: var(--h-popup-bg);
+    color: var(--h-popup-text);
+    border-radius: 18px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+    padding: 0;
+}
+
+.custom-popup-wrapper .leaflet-popup-content {
+    margin: 0;
+    min-width: 320px;
+    max-width: 360px;
+    padding: 18px 18px 16px;
+}
+
+.custom-popup-wrapper .leaflet-popup-tip {
+    background: var(--h-popup-bg);
+}
+
+.custom-popup-wrapper .leaflet-popup-close-button {
+    top: 8px;
+    right: 10px;
+    color: var(--h-text-muted);
+    font-size: 26px;
+    font-weight: 400;
+}
+
+.custom-popup .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    width: fit-content;
+    max-width: fit-content;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.popup-title-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    padding-right: 20px;
+}
+
+.popup-title {
+    margin: 0;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--h-popup-title);
+}
+
+.popup-badge-row {
+    margin-bottom: 12px;
+}
+
+.popup-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--h-popup-muted);
+    font-size: 11px;
+    line-height: 1.15;
+    font-weight: 500;
+}
+
+.popup-details p {
+    margin: 0;
+}
+
+.popup-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.popup-detail-icon {
+    flex: 0 0 16px;
+    text-align: center;
+    line-height: 1.2;
+    font-size: 13px;
+}
+
+.popup-detail-text {
+    flex: 1;
+}
+
+.popup-need-box {
+    margin-top: 10px;
+    padding: 10px 12px;
     border-radius: 12px;
+    background: var(--h-popup-soft);
+    color: var(--h-popup-soft-text);
+    font-size: 11px;
+    line-height: 1.35;
+    font-weight: 500;
 }
 
 .btn-mark-visited {
-    background: #238636;
-    color: white;
-    border: none;
-    padding: 10px;
+    display: block;
     width: 100%;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
     margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4f8f43 0%, #5ba44d 100%);
+    color: #ffffff !important;
+    text-decoration: none;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: none;
 }
 
+.popup-visited-state {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--h-popup-visited-bg);
+    color: var(--h-popup-visited-text);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+@media (max-width: 640px) {
+    .custom-popup-wrapper .leaflet-popup-content {
+        min-width: 280px;
+        max-width: 300px;
+        padding: 16px 16px 14px;
+    }
+
+    .popup-title {
+        font-size: 13px;
+    }
+
+    .popup-badge-row {
+        margin-bottom: 10px;
+    }
+
+    .popup-details {
+        gap: 3px;
+        font-size: 11px;
+    }
+
+    .popup-need-box {
+        margin-top: 10px;
+        font-size: 11px;
+    }
+
+    .btn-mark-visited,
+    .popup-visited-state {
+        margin-top: 10px;
+        padding: 12px;
+        font-size: 12px;
+    }
+}
 
 .logout-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px;
-    margin: 10px 15px;
+    padding: 11px 10px;
+    margin: 10px 14px;
     background: var(--h-bg-card);
     color: #f85149;
     text-decoration: none;
     border-radius: 6px;
     border: 1px solid var(--h-border);
+}
+
+.toast-container {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+.success-toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 280px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+    color: #ffffff;
+    box-shadow: 0 14px 34px rgba(35, 134, 54, 0.32);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.success-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.success-toast__icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.2);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.success-toast__text {
+    display: block;
+}
+
+@media (max-width: 900px) {
+    html.map-page,
+    body.map-page {
+        flex-direction: column;
+    }
+
+    .map-page .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: 46vh;
+        border-right: none;
+        border-bottom: 1px solid var(--h-border);
+        box-shadow: 0 6px 20px var(--h-shadow);
+    }
+
+    .map-page #map {
+        width: 100%;
+        height: 54vh;
+    }
+
+    .toast-container {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        align-items: stretch;
+    }
+
+    .success-toast {
+        max-width: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .map-page .sidebar {
+        height: 48vh;
+    }
+
+    .brand-container {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .brand-logo {
+        width: 32px;
+        height: 32px;
+    }
+
+    .brand-details h2 {
+        font-size: 16px;
+    }
+
+    .brand-details p {
+        font-size: 9px;
+    }
+
+    .logout-button {
+        margin: 8px 10px;
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .stats-container {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .stat-box {
+        padding: 10px 8px;
+        border-radius: 10px;
+    }
+
+    .stat-box strong {
+        font-size: 15px;
+    }
+
+    .stat-box span {
+        font-size: 9px;
+    }
+
+    .search-bar {
+        margin: 0 10px 10px;
+        padding: 10px 11px;
+        font-size: 14px;
+    }
+
+    .list-area {
+        padding: 6px 10px 10px;
+    }
+
+    .person-card {
+        padding: 12px 12px 11px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+    }
+
+    .card-header {
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 6px;
+    }
+
+    .card-header strong {
+        font-size: 14px;
+    }
+
+    .card-body-text {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .badge {
+        padding: 3px 7px;
+        font-size: 8px;
+    }
+
+    .map-page #map {
+        height: 52vh;
+    }
+
+    .leaflet-control-zoom {
+        margin-top: 10px !important;
+        margin-left: 10px !important;
+    }
 }

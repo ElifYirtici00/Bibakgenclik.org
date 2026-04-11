@@ -35,6 +35,6 @@ class YardimAdmin(admin.ModelAdmin):
 # ÖNEMLİ: Eğer Yardim daha önce tek başına kaydedildiyse hata almamak için 
 # önce unregister yapabilirsin veya direkt bu yeni haliyle kaydet:
 admin.site.register(Yardim, YardimAdmin)
-admin.site.register(Gonullu)
+admin.site.register(Gonullu, GonulluAdmin)
 admin.site.register(Yasli)
 

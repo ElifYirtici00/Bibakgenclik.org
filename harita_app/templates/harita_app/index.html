@@ -1,7 +1,7 @@
 ﻿{% load static %}
 
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="map-page">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,12 +17,23 @@
     </script>
 
 
-    <link rel="stylesheet" href="{% static 'harita_app/css/harita.css' %}?v=2.1">
+    <link rel="stylesheet" href="{% static 'harita_app/css/harita.css' %}?v=3.0">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body class="map-page">
     <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}" />
+
+    {% if messages %}
+    <div class="toast-container">
+        {% for message in messages %}
+        <div class="success-toast" data-toast-message="{{ message|escape }}">
+            <span class="success-toast__icon">✓</span>
+            <span class="success-toast__text">{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <div class="sidebar">
         <div class="brand-container">
@@ -56,7 +67,7 @@
             {% for kisi in yaslilar %}
             <div class="person-card {{ kisi.renk }}"
                  id="card-{{ kisi.id }}"
-                 onclick="focusOnMap({{ kisi.id }}, {{ kisi.enlem|stringformat:'f' }}, {{ kisi.boylam|stringformat:'f' }}, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.adres|escapejs }}', '{{ kisi.telefon|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:'Hiç' }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}')">
+                 onclick="focusOnMap({{ kisi.id }}, {{ kisi.enlem|stringformat:'f' }}, {{ kisi.boylam|stringformat:'f' }}, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.adres|escapejs }}', '{{ kisi.ihtiyac|escapejs }}', '{{ kisi.telefon|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:'Hiç' }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}')">
                 <div class="card-header">
                     <strong>{{ kisi.ad_soyad }}</strong>
                     <span class="badge {{ kisi.badge }}">{{ kisi.message }}</span>
@@ -95,11 +106,11 @@
                 }
             });
 
-            // İsteğin üzerine: Karanlık modda bile harita aydınlık (renkli) kalacak
-            let tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+            const tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
             L.tileLayer(tileUrl, {
-                attribution: '&copy; OpenStreetMap'
+                attribution: '&copy; OpenStreetMap',
+                maxZoom: 20
             }).addTo(map);
 
             // Harita boyutlarını tam oturması için tazele
@@ -144,36 +155,59 @@
 			return createZiyaretBaseUrl.replace("0", id);
 		}
         // --- 3. ODAKLANMA VE POPUP ---
-        function focusOnMap(id, lat, lng, ad_soyad, adres, telefon, son_ziyaret, color, message, badge) {
-            map.flyTo([lat, lng], 16, { animate: true, duration: 1.5 });
-			function ucGunGectiMi(sonZiyaret) {
-				if (!sonZiyaret) return true; // hiç ziyaret edilmemişse buton çıksın
+        function focusOnMap(id, lat, lng, ad_soyad, adres, ihtiyac, telefon, son_ziyaret, color, message, badge) {
+            const targetZoom = 16;
+            const sidebarWidth = document.querySelector('.sidebar')?.offsetWidth || 0;
+            const mapSize = map.getSize();
+            const markerPoint = map.project([lat, lng], targetZoom);
 
-				let ziyaretTarihi = new Date(sonZiyaret);
-				let bugun = new Date();
+            // Sidebar solda yer kapladığı ve popup marker'ın üstünde açıldığı için
+            // merkezi en baştan kaydırıyoruz; böylece ikinci bir auto-pan olmuyor.
+            const horizontalOffset = Math.max((sidebarWidth / 2) - 110, 70);
+            const verticalOffset = Math.max(mapSize.y * 0.22, 140);
+            const targetCenterPoint = L.point(
+                markerPoint.x - horizontalOffset,
+                markerPoint.y - verticalOffset
+            );
+            const targetCenter = map.unproject(targetCenterPoint, targetZoom);
 
-				let farkMs = bugun - ziyaretTarihi;
-				let ucGunMs = 3 * 24 * 60 * 60 * 1000;
+            map.flyTo(targetCenter, targetZoom, { animate: true, duration: 1.5 });
 
-				return farkMs >= ucGunMs;
-			}
-
-			let actionElement = (color === "red" || ucGunGectiMi(son_ziyaret)) ?
-				`<a href="${getZiyaretUrl(id)}" class="btn-mark-visited" style="display: block; background: #238636; color: white !important; text-decoration: none; padding: 10px; border-radius: 6px; text-align: center; font-weight: bold; margin-top: 10px;">💚 Ziyaret Et</a>` :
-				`<div style="color:#238636; font-weight:bold; text-align:center; padding:10px;">✨ Ziyaret Edildi</div>`;
+			const ziyaretAcikMi = color === "red" || color === "orange";
+			let actionElement = ziyaretAcikMi ?
+				`<a href="${getZiyaretUrl(id)}" class="btn-mark-visited">💚 Ziyaret Et</a>` :
+				`<div class="popup-visited-state">✨ Ziyaret Edildi</div>`;
             var popupHTML = `
                 <div class="custom-popup">
-                    <h3 style="margin-top:0;">${ad_soyad}</h3>
-                    <div style="margin: 8px 0;"><span class="badge ${badge}">${message}</span></div>
-                    <div class="popup-details" style="font-size:13px; line-height:1.6;">
-                        <p>📍 ${adres}</p>
-                        <p>📞 ${telefon}</p>
-                        <p>🗓️ Son: ${son_ziyaret}</p>
+                    <div class="popup-title-row">
+                        <h3 class="popup-title">${ad_soyad}</h3>
                     </div>
+                    <div class="popup-badge-row">
+                        <span class="badge ${badge}">${message}</span>
+                    </div>
+                    <div class="popup-details">
+                        <p class="popup-detail-row">
+                            <span class="popup-detail-icon">📍</span>
+                            <span class="popup-detail-text">${adres}</span>
+                        </p>
+                        <p class="popup-detail-row">
+                            <span class="popup-detail-icon">📞</span>
+                            <span class="popup-detail-text">${telefon}</span>
+                        </p>
+                        <p class="popup-detail-row">
+                            <span class="popup-detail-icon">🗓️</span>
+                            <span class="popup-detail-text">Son: ${son_ziyaret}</span>
+                        </p>
+                    </div>
+                    <div class="popup-need-box">${ihtiyac}</div>
                     ${actionElement}
                 </div>`;
 
-            L.popup({className: 'custom-popup-wrapper'})
+            L.popup({
+                className: 'custom-popup-wrapper',
+                autoPan: false,
+                offset: L.point(0, -8)
+            })
                 .setLatLng([lat, lng])
                 .setContent(popupHTML)
                 .openOn(map);
@@ -194,7 +228,7 @@
 
                 markers[{{ kisi.id }}] = marker;
                 marker.on('click', function() {
-                    focusOnMap({{ kisi.id }}, lat, lng, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.adres|escapejs }}', '{{ kisi.telefon|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:"Yok" }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}');
+                    focusOnMap({{ kisi.id }}, lat, lng, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.adres|escapejs }}', '{{ kisi.ihtiyac|escapejs }}', '{{ kisi.telefon|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:"Yok" }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}');
                 });
             })();
         {% endfor %}
@@ -210,7 +244,7 @@
                     listArea.innerHTML = "";
                     data.results.forEach(kisi => {
                         listArea.innerHTML += `
-                            <div class="person-card ${kisi.renk}" id="card-${kisi.id}" onclick="focusOnMap(${kisi.id}, ${kisi.enlem}, ${kisi.boylam}, '${kisi.ad_soyad}', '${kisi.adres}', '${kisi.telefon}', '${kisi.son_ziyaret_tarihi || 'Yok'}', '${kisi.color}', '${kisi.message}', '${kisi.badge}')">
+                            <div class="person-card ${kisi.renk}" id="card-${kisi.id}" onclick="focusOnMap(${kisi.id}, ${kisi.enlem}, ${kisi.boylam}, '${kisi.ad_soyad}', '${kisi.adres}', '${kisi.ihtiyac}', '${kisi.telefon}', '${kisi.son_ziyaret_tarihi || 'Yok'}', '${kisi.color}', '${kisi.message}', '${kisi.badge}')">
                                 <div class="card-header">
                                     <strong>${kisi.ad_soyad}</strong>
                                     <span class="badge ${kisi.badge}">${kisi.message}</span>
@@ -219,6 +253,20 @@
                             </div>`;
                     });
                 });
+        });
+
+        document.querySelectorAll('.success-toast').forEach((toast, index) => {
+            setTimeout(() => {
+                toast.classList.add('is-visible');
+            }, 150 + (index * 120));
+
+            setTimeout(() => {
+                toast.classList.remove('is-visible');
+            }, 3500 + (index * 120));
+
+            setTimeout(() => {
+                toast.remove();
+            }, 4100 + (index * 120));
         });
     </script>
 </body>
