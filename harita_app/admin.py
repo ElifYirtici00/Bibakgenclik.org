@@ -21,12 +21,12 @@ class GonulluAdmin(admin.ModelAdmin):
         return form
 
     def save_model(self, request, obj, form, change):
-        if change:
+        if change: # Eğer mevcut bir kayıt güncelleniyorsa
             try:
+                # Veritabanındaki eski halini alıyoruz
                 old_obj = Gonullu.objects.get(pk=obj.pk)
-                # Eğer kutucuk işaretlendiyse mail fonksiyonunu çağır
+                # Eğer daha önce onaylı değildi ama şimdi onaylandıysa (kutuya tıklandıysa)
                 if not old_obj.edevlet_onayli and obj.edevlet_onayli:
-                    print(f"DEBUG: {obj.user.username} için onay verildi, mail gönderiliyor...")
                     self.send_approval_email(obj)
             except Gonullu.DoesNotExist:
                 pass
@@ -35,35 +35,37 @@ class GonulluAdmin(admin.ModelAdmin):
 
     def send_approval_email(self, obj):
         subject = "bi'BAK Gönüllülük Başvurunuz Onaylandı!"
-        message = f"Merhaba {obj.user.username},\n\nbi'BAK Sakarya başvurunuz onaylanmıştır!"
+        # İstediğin mail metni
+        message = f"""Merhaba,
+
+Sakarya Üniversitesi Gençlik ve Gönüllülük Ekibi olarak web sitemiz üzerinden gerçekleştirdiğiniz gönüllü başvurunuz incelenmiş ve başarıyla onaylanmıştır. 
+
+Artık sistemimize giriş yaparak yaşlı bireylere yönelik yardım taleplerini görüntüleyebilir ve destek olabilirsiniz.
+
+Toplumda dayanışmayı güçlendirmeye katkı sağladığınız için teşekkür ederiz. Sizin gibi gönüllüler sayesinde daha fazla insana ulaşabiliyoruz.
+
+Herhangi bir sorunuz olması durumunda bizimle iletişime geçmekten çekinmeyiniz.
+
+Sevgi ve saygılarımızla,
+Sakarya Üniversitesi
+Gençlik ve Gönüllülük Ekibi"""
         
-        # settings içindeki kullanıcı adını kullanmak daha sağlıklıdır
-        from_email = settings.EMAIL_HOST_USER 
+        from_email = settings.EMAIL_HOST_USER # bibakg5454@gmail.com
         recipient_list = [obj.user.email]
         
         try:
-            # auth_user ve auth_password'ü açıkça belirtmek bazen sorunu çözer
-            send_mail(
-                subject, 
-                message, 
-                from_email, 
-                recipient_list, 
-                fail_silently=False,
-                auth_user=settings.EMAIL_HOST_USER,
-                auth_password=settings.EMAIL_HOST_PASSWORD
-            )
-            print("DEBUG: Mail başarıyla gönderildi!")
+            send_mail(subject, message, from_email, recipient_list, fail_silently=False)
+            print(f"BAŞARI: {obj.user.email} adresine onay maili gönderildi.")
         except Exception as e:
-            print(f"--- KRİTİK MAİL HATASI ---")
-            print(f"Hata Detayı: {e}")
-            print(f"-------------------------")
+            print(f"HATA: Mail gönderilemedi! Detay: {e}")
 
-# Fotoğraf ve Diğer Admin Ayarları (Değişmedi)
+# Inline ve Diğer Ayarlar
 class ZiyaretFotoInline(admin.TabularInline):
     model = ZiyaretFoto
     extra = 3
     readonly_fields = ['image_preview']
     fields = ['image', 'image_preview']
+
     def image_preview(self, obj):
         if obj.image and hasattr(obj.image, 'url'):
             return mark_safe(f'<img src="{obj.image.url}" width="150" />')
@@ -73,6 +75,7 @@ class YardimAdmin(admin.ModelAdmin):
     list_display = ('gonullu', 'yasli', 'yardim_tarihi')
     inlines = [ZiyaretFotoInline]
 
+# Kayıtları yenile
 if admin.site.is_registered(Yardim): admin.site.unregister(Yardim)
 if admin.site.is_registered(Gonullu): admin.site.unregister(Gonullu)
 if admin.site.is_registered(Yasli): admin.site.unregister(Yasli)
