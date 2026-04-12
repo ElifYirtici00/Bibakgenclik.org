@@ -6,7 +6,6 @@ from django.core.exceptions import ValidationError
 from harita_app.models.Gonullu import Gonullu
 
 def kayit_view(request):
-    hata = None
     if request.method == "POST":
         username = request.POST.get("username")
         password = request.POST.get("password")
@@ -14,6 +13,7 @@ def kayit_view(request):
         tc_no = request.POST.get("tc_no", "").strip()
         motivasyon = request.POST.get("motivasyon")
         
+        # Telefon formatlama
         raw_tel = request.POST.get("telefon", "").replace(" ", "").replace("(", "").replace(")", "").replace("-", "")
         if raw_tel.startswith("0"):
             telefon = "+90" + raw_tel[1:]
@@ -22,28 +22,38 @@ def kayit_view(request):
         else:
             telefon = raw_tel
 
+        # Eksik alan kontrolü
         if not (username and password and email and tc_no and telefon):
-            hata = "Lutfen tum alanlari eksiksiz doldurun!"
+            messages.error(request, "Lütfen tüm alanları eksiksiz doldurun!")
         elif User.objects.filter(username=username).exists():
-            hata = "Bu kullanici adi zaten alinmis!"
+            messages.error(request, "Bu kullanıcı adı zaten alınmış!")
         else:
             try:
+                # Kullanıcı oluşturma
                 user = User.objects.create_user(username=username, password=password, email=email)
+                
+                # Gönüllü oluşturma
                 yeni_gonullu = Gonullu(
                     user=user, 
                     tc_no=tc_no, 
                     telefon=telefon, 
                     motivasyon=motivasyon,
-                    edevlet_onayli=False
+                    edevlet_onayli=False # Admin onaylayana kadar False
                 )
                 yeni_gonullu.full_clean() 
                 yeni_gonullu.save()
+
+                # BAŞARI MESAJI BURADA
+                messages.success(request, f"Başvurunuz başarıyla alınmıştır, {username}! Admin onayından sonra giriş yapabilirsiniz.")
+                
+                # bekleme.html'e yönlendiriyoruz
                 return render(request, "harita_app/bekleme.html", {"username": username})
-            except ValidationError as e:
+
+            except ValidationError:
                 if 'user' in locals(): user.delete()
-                hata = "Format hatasi: TC veya Telefon gecersiz."
+                messages.error(request, "Format hatası: TC veya Telefon geçersiz.")
             except Exception as e:
                 if 'user' in locals(): user.delete()
-                hata = "Kayit sirasinda bir hata olustu."
+                messages.error(request, "Kayıt sırasında teknik bir hata oluştu.")
 
-    return render(request, "harita_app/kayit.html", {"hata": hata})
+    return render(request, "harita_app/kayit.html")
