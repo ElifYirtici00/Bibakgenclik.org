@@ -107,17 +107,15 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # MAIL AYARLARI
+
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-
-# Görseldeki şifreyi boşluksuz ve tırnak içinde yazdık:
 EMAIL_HOST_USER = 'bibakg5454@gmail.com'
 EMAIL_HOST_PASSWORD = 'REDACTED' 
 
-DEFAULT_FROM_EMAIL = f"bi'BAK Sakarya <{EMAIL_HOST_USER}>"
-# Karakter ve diğer ayarlar
+DEFAULT_FROM_EMAIL = 'bibakg5454@gmail.com'
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 DEFAULT_CHARSET = "utf-8"
 FILE_CHARSET = "utf-8"
