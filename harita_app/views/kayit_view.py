@@ -17,7 +17,7 @@ def kayit_view(request):
         raw_tel = request.POST.get("telefon", "").replace(" ", "").replace("(", "").replace(")", "").replace("-", "")
         if raw_tel.startswith("0"):
             telefon = "+90" + raw_tel[1:]
-        elif not raw_tel.startswith("+90"):
+        elif not raw_tel.startswith("+90") and raw_tel != "":
             telefon = "+90" + raw_tel
         else:
             telefon = raw_tel
@@ -43,7 +43,7 @@ def kayit_view(request):
                 yeni_gonullu.full_clean() 
                 yeni_gonullu.save()
 
-                # BAŞARI MESAJI BURADA
+                # BAŞARI MESAJI
                 messages.success(request, f"Başvurunuz başarıyla alınmıştır, {username}! Admin onayından sonra giriş yapabilirsiniz.")
                 
                 # bekleme.html'e yönlendiriyoruz
@@ -56,4 +56,5 @@ def kayit_view(request):
                 if 'user' in locals(): user.delete()
                 messages.error(request, "Kayıt sırasında teknik bir hata oluştu.")
 
+    # GET durumunda veya hata durumunda formu tekrar yükle
     return render(request, "harita_app/kayit.html")
