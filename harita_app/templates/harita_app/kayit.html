@@ -230,15 +230,42 @@
     </style>
 </head>
 <body>
-    <div class="register-container">
-        <div class="logo-area">
-            <img src="{% static 'harita_app/images/bibak-logo.png' %}" alt="Logo">
-            <h2>Gonullu Kaydi</h2>
-            <p class="subtitle">Sakarya icin bir adim da sen at.</p>
-        </div>
+    <div class="logo-area">
+    <img src="{% static 'harita_app/images/bibak-logo.png' %}" alt="Logo">
+    <h2>Gonullu Kaydi</h2>
+    <p class="subtitle">Sakarya icin bir adim da sen at.</p>
+</div>
 
-        <form method="POST" id="registerForm">
-            {% csrf_token %}
+{% if messages %}
+    <div style="margin-bottom: 20px; animation: slideDown 0.4s ease-out;">
+        {% for message in messages %}
+            <div style="
+                padding: 12px 15px;
+                border-radius: 8px;
+                margin-bottom: 10px;
+                font-size: 14px;
+                text-align: left;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                {% if message.tags == 'success' %}
+                    background-color: rgba(35, 134, 54, 0.15);
+                    color: var(--success-green);
+                    border: 1px solid var(--success-green);
+                {% else %}
+                    background-color: rgba(229, 62, 62, 0.15);
+                    color: var(--error-red);
+                    border: 1px solid var(--error-red);
+                {% endif %}
+            ">
+                <span>{{ message }}</span>
+                <span onclick="this.parentElement.style.display='none'" style="cursor:pointer; font-weight:bold; margin-left:10px;">&times;</span>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+<form method="POST" id="registerForm">
+    {% csrf_token %}
 
             <div class="input-group">
                 <input type="text" name="username" placeholder="Kullanici Adi" required>
