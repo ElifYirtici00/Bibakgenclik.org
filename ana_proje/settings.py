@@ -114,7 +114,7 @@ EMAIL_USE_TLS = True
 
 # Buraya kendi mail adresini ve aldığın 16 haneli uygulama şifresini yaz:
 EMAIL_HOST_USER = 'bibakg5454@gmail.com'
-EMAIL_HOST_PASSWORD = 'jmgx hglp augx eutb' 
+EMAIL_HOST_PASSWORD = 'jmgxhglpaugxeutb' 
 
 DEFAULT_FROM_EMAIL = f"bi'BAK Sakarya <{EMAIL_HOST_USER}>"
 
