@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from django.contrib import admin
 from django.utils.safestring import mark_safe
-from django.core.mail import send_mail
+from django.core.mail import send_mail, get_connection
 from django.conf import settings
 from .models.Gonullu import Gonullu
 from .models.Yasli import Yasli
@@ -21,12 +21,13 @@ class GonulluAdmin(admin.ModelAdmin):
         return form
 
     def save_model(self, request, obj, form, change):
-        if change: # Eğer mevcut bir kayıt güncelleniyorsa
+        if change:
             try:
-                # Veritabanındaki eski halini alıyoruz
+                # Nesnenin veritabanındaki eski halini (cache'siz) kontrol et
                 old_obj = Gonullu.objects.get(pk=obj.pk)
-                # Eğer daha önce onaylı değildi ama şimdi onaylandıysa (kutuya tıklandıysa)
+                # Sadece onay durumu False'tan True'ya geçtiğinde çalışır
                 if not old_obj.edevlet_onayli and obj.edevlet_onayli:
+                    print(f"DEBUG: {obj.user.email} adresi için mail süreci başlatıldı.")
                     self.send_approval_email(obj)
             except Gonullu.DoesNotExist:
                 pass
@@ -35,7 +36,8 @@ class GonulluAdmin(admin.ModelAdmin):
 
     def send_approval_email(self, obj):
         subject = "bi'BAK Gönüllülük Başvurunuz Onaylandı!"
-        # İstediğin mail metni
+        
+        # İstediğin mail metni (Birebir)
         message = f"""Merhaba,
 
 Sakarya Üniversitesi Gençlik ve Gönüllülük Ekibi olarak web sitemiz üzerinden gerçekleştirdiğiniz gönüllü başvurunuz incelenmiş ve başarıyla onaylanmıştır. 
@@ -46,20 +48,30 @@ Toplumda dayanışmayı güçlendirmeye katkı sağladığınız için teşekkü
 
 Herhangi bir sorunuz olması durumunda bizimle iletişime geçmekten çekinmeyiniz.
 
-Sevgi ve saygılarımızla,
+Sevgi ve saygılarimizla,
 Sakarya Üniversitesi
 Gençlik ve Gönüllülük Ekibi"""
-        
-        from_email = settings.EMAIL_HOST_USER # bibakg5454@gmail.com
-        recipient_list = [obj.user.email]
-        
-        try:
-            send_mail(subject, message, from_email, recipient_list, fail_silently=False)
-            print(f"BAŞARI: {obj.user.email} adresine onay maili gönderildi.")
-        except Exception as e:
-            print(f"HATA: Mail gönderilemedi! Detay: {e}")
 
-# Inline ve Diğer Ayarlar
+        try:
+            # Bağlantıyı manuel oluşturmak Gmail'deki takılmaları önleyebilir
+            connection = get_connection() 
+            
+            send_mail(
+                subject,
+                message,
+                settings.EMAIL_HOST_USER,  # bibakg5454@gmail.com
+                [obj.user.email],
+                fail_silently=False,
+                connection=connection
+            )
+            print(f"LOG: Mail {obj.user.email} adresine başarıyla iletildi.")
+        except Exception as e:
+            # Hata varsa terminalde (siyah ekranda) detaylıca görünecek
+            print(f"--- KRİTİK MAİL HATASI ---")
+            print(f"Hata: {e}")
+            print(f"-------------------------")
+
+# Fotoğraf Inline Ayarları
 class ZiyaretFotoInline(admin.TabularInline):
     model = ZiyaretFoto
     extra = 3
@@ -75,7 +87,7 @@ class YardimAdmin(admin.ModelAdmin):
     list_display = ('gonullu', 'yasli', 'yardim_tarihi')
     inlines = [ZiyaretFotoInline]
 
-# Kayıtları yenile
+# Admin kayıtlarını temizle ve yeniden kaydet
 if admin.site.is_registered(Yardim): admin.site.unregister(Yardim)
 if admin.site.is_registered(Gonullu): admin.site.unregister(Gonullu)
 if admin.site.is_registered(Yasli): admin.site.unregister(Yasli)
