@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.utils.safestring import mark_safe
-from django.core.mail import send_mail, get_connection
+from django.core.mail import send_mail
 from django.conf import settings
 from .models.Gonullu import Gonullu
 from .models.Yasli import Yasli
@@ -14,31 +14,25 @@ class GonulluAdmin(admin.ModelAdmin):
     search_fields = ('user__username', 'tc_no')
     fields = ('user', 'tc_no', 'telefon', 'motivasyon', 'edevlet_onayli')
 
-    def get_form(self, request, obj=None, **kwargs):
-        form = super().get_form(request, obj, **kwargs)
-        if "motivasyon" in form.base_fields:
-            form.base_fields["motivasyon"].label = "Neden gönüllü olmak istiyorsunuz?"
-        return form
-
     def save_model(self, request, obj, form, change):
+        # 1. Önce veritabanındaki eski hali al (Hangi durumda olduğunu anlamak için)
+        send_email = False
         if change:
-            try:
-                # Nesnenin veritabanındaki eski halini (cache'siz) kontrol et
-                old_obj = Gonullu.objects.get(pk=obj.pk)
-                # Sadece onay durumu False'tan True'ya geçtiğinde çalışır
-                if not old_obj.edevlet_onayli and obj.edevlet_onayli:
-                    print(f"DEBUG: {obj.user.email} adresi için mail süreci başlatıldı.")
-                    self.send_approval_email(obj)
-            except Gonullu.DoesNotExist:
-                pass
+            old_obj = Gonullu.objects.get(pk=obj.pk)
+            # Eğer eskiden onaylı değildi ama şimdi tıklandıysa
+            if not old_obj.edevlet_onayli and obj.edevlet_onayli:
+                send_email = True
         
+        # 2. Kaydı yap
         super().save_model(request, obj, form, change)
 
-    def send_approval_email(self, obj):
+        # 3. Eğer onay verildiyse mail gönder
+        if send_email:
+            self.execute_mail_process(request, obj)
+
+    def execute_mail_process(self, request, obj):
         subject = "bi'BAK Gönüllülük Başvurunuz Onaylandı!"
-        
-        # İstediğin mail metni (Birebir)
-        message = f"""Merhaba,
+        message = """Merhaba,
 
 Sakarya Üniversitesi Gençlik ve Gönüllülük Ekibi olarak web sitemiz üzerinden gerçekleştirdiğiniz gönüllü başvurunuz incelenmiş ve başarıyla onaylanmıştır. 
 
@@ -48,46 +42,40 @@ Toplumda dayanışmayı güçlendirmeye katkı sağladığınız için teşekkü
 
 Herhangi bir sorunuz olması durumunda bizimle iletişime geçmekten çekinmeyiniz.
 
-Sevgi ve saygılarimizla,
+Sevgi ve saygılarımızla,
 Sakarya Üniversitesi
 Gençlik ve Gönüllülük Ekibi"""
-
+        
         try:
-            # Bağlantıyı manuel oluşturmak Gmail'deki takılmaları önleyebilir
-            connection = get_connection() 
-            
+            # Doğrudan settings bilgilerini kullanarak gönder
             send_mail(
                 subject,
                 message,
-                settings.EMAIL_HOST_USER,  # bibakg5454@gmail.com
+                settings.EMAIL_HOST_USER,
                 [obj.user.email],
                 fail_silently=False,
-                connection=connection
             )
-            print(f"LOG: Mail {obj.user.email} adresine başarıyla iletildi.")
+            messages.success(request, f"Onay maili {obj.user.email} adresine başarıyla gönderildi!")
         except Exception as e:
-            # Hata varsa terminalde (siyah ekranda) detaylıca görünecek
-            print(f"--- KRİTİK MAİL HATASI ---")
-            print(f"Hata: {e}")
-            print(f"-------------------------")
+            # Hata oluşursa admin paneline KIRMIZI uyarı fırlat
+            messages.error(request, f"Mail Hatası: {str(e)}")
 
-# Fotoğraf Inline Ayarları
+# Fotoğraf ve Diğer Ayarlar
 class ZiyaretFotoInline(admin.TabularInline):
     model = ZiyaretFoto
     extra = 3
     readonly_fields = ['image_preview']
     fields = ['image', 'image_preview']
-
     def image_preview(self, obj):
         if obj.image and hasattr(obj.image, 'url'):
             return mark_safe(f'<img src="{obj.image.url}" width="150" />')
-        return "Henüz resim yüklenmedi"
+        return "Resim yüklenmedi"
 
 class YardimAdmin(admin.ModelAdmin):
     list_display = ('gonullu', 'yasli', 'yardim_tarihi')
     inlines = [ZiyaretFotoInline]
 
-# Admin kayıtlarını temizle ve yeniden kaydet
+# Temiz Kayıt
 if admin.site.is_registered(Yardim): admin.site.unregister(Yardim)
 if admin.site.is_registered(Gonullu): admin.site.unregister(Gonullu)
 if admin.site.is_registered(Yasli): admin.site.unregister(Yasli)
