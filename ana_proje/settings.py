@@ -31,7 +31,7 @@ load_env_file()
 # GUVENLIK AYARLARI
 SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-.env")
 DEBUG = env_bool("DEBUG", True)
-ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "104.207.131.37,127.0.0.1,localhost").split(",") if host.strip()]
+ALLOWED_HOSTS = ['bibakgenclik.org', 'www.bibakgenclik.org', '104.207.131.37']
 
 # UYGULAMA TANIMLARI
 INSTALLED_APPS = [
@@ -75,11 +75,12 @@ WSGI_APPLICATION = "ana_proje.wsgi.application"
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-        'OPTIONS': {
-            'timeout': 20, 
-        }
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'bibak_db',         # Gerçek DB adın
+        'USER': 'bibak_user',       # Gerçek kullanıcı adın
+        'PASSWORD': 'biBak5454!', 
+        'HOST': '127.0.0.1',        # 'localhost' da yazabilirsin, ikisi de "benim içimdeki sunucu" demek
+        'PORT': '5432',             # PostgreSQL'in standart portu budur
     }
 }
 
@@ -108,13 +109,16 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # MAIL AYARLARI
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_HOST_USER = 'bibakg5454@gmail.com'
 EMAIL_HOST_PASSWORD = 'jmgxhglpaugxeutb'
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+DEFAULT_FROM_EMAIL = 'bibakg5454@gmail.com'
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 DEFAULT_CHARSET = "utf-8"
 FILE_CHARSET = "utf-8"

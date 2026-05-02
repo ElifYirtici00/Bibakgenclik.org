@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>bi'BAK | Sakarya Gönüllülük Platformu</title>
+    <title>bi'BAK | Sakarya Üniversitesi Gençlik ve Gönüllülük Hareketi</title>
 
     <link rel="icon" type="image/png" href="{% static 'harita_app/images/fig1.png' %}">
 
@@ -601,7 +601,8 @@
             <div id="nav-panel" class="nav-panel">
                 <div class="nav-links-center">
                     <a href="/">Anasayfa</a>
-                    <a href="#vizyon">Vizyonumuz</a>
+                    <a href="#hakkimizda">Hakkımızda</a>
+                    <a href="#vizyon-misyon">Vizyon & Misyon</a>
                     <a href="#surec">Süreç</a>
                     <a href="#projeler">Projelerimiz</a>
                     <a href="#iletisim">İletişim</a>
@@ -626,23 +627,59 @@
     <header class="hero-section" style="background-color: var(--primary) !important; padding: 100px 20px; text-align: center; color: white; display: flex; flex-direction: column; align-items: center;">
 
         <span class="hero-eyebrow">
-            Sakarya Gönüllülük Hareketi
+            Sakarya Üniversitesi Gençlik ve Gönüllülük Hareketi
         </span>
 
         <h1 class="hero-heading">
-            <span class="hero-heading-main">Bi’ bak,</span>
+            <span class="hero-heading-main">bi’ Bak!</span>
             <span class="hero-heading-sub">bi’ fark et,</span>
             <span class="hero-heading-sub">bi’ adım at</span>
         </h1>
 
-        <p class="hero-description">
-            İhtiyaç sahipleriyle gönüllüleri tek bir noktada buluşturuyoruz.
+        <p class="hero-description"
+            Sakarya'nın İhtiyaç Haritası
         </p>
 
-        <a href="{% url 'harita_view' %}" class="hero-cta">
-            İhtiyaçlara Bak <i class="fa-solid fa-arrow-right" style="margin-left: 10px;"></i>
-        </a>
+        
     </header>
+
+    <section id="hakkimizda" class="content-section" style="padding: 60px 10%; background: #ffffff; line-height: 1.7;">
+        <div style="max-width: 900px; margin: 0 auto; color: #333;">
+            <h2 style="font-family: 'Montserrat', sans-serif; color: var(--primary); font-size: 2.5rem; margin-bottom: 30px; text-align: center; border-bottom: 3px solid var(--primary); display: inline-block; padding-bottom: 10px;">Hakkımızda</h2>
+            
+            <p style="font-size: 1.15rem; margin-bottom: 20px; font-weight: 500;">
+                <strong>bi’BAK!</strong>, Sakarya Üniversitesi bünyesinde yürütülen ve Türkiye’nin ilk ve tek <strong>UNESCO Kulüpleri</strong> akredite “Gençlik ve Gönüllülük” dersi kapsamında geliştirilen toplumsal farkındalık platformudur.
+            </p>
+
+            <p style="margin-bottom: 20px;">
+                Platform, Sakarya ilinin sosyal, kültürel, çevresel ve altyapısal ihtiyaçlarını veri odaklı bir yaklaşımla haritalandırarak görünür kılmayı amaçlamaktadır. bi’BAK!, üniversite öğrencilerinin saha araştırmaları, paydaş görüşmeleri ve nitel-nicel veri toplama yöntemleriyle ürettiği bilgiyi dijital bir harita üzerinde erişilebilir hale getiren, katılımcı ve şeffaf bir sosyal sorumluluk projesidir.
+            </p>
+
+            <div style="background: #f4f7f6; padding: 25px; border-radius: 10px; margin: 30px 0; border-left: 6px solid var(--primary);">
+                <h3 style="color: var(--primary); margin-top: 0;">Nasıl Doğdu?</h3>
+                <p style="font-size: 0.95rem;">
+                    bi’BAK!, Sakarya Üniversitesi öğretim görevlisi <strong>Öğr. Gör. Abdullah Şenaslan</strong> tarafından 2023 yılında tasarlanan “Gençlik ve Gönüllülük” dersinin bir ürünüdür. Avrupa Parlamentosu sertifikalı Gençlik Uzmanı olan Şenaslan’ın akademik birikimi ile sahada edindiği deneyimi birleştiren özgün bir girişimdir.
+                </p>
+            </div>
+
+            <h3 style="color: var(--primary);">UNESCO Akreditasyonu</h3>
+            <p>Gençlik ve Gönüllülük dersi, UNESCO Kulüpleri tarafından akredite edilmiş olup bu niteliğiyle Türkiye’de ve dünyada bir ilki temsil etmektedir. Bu akreditasyon, dersin uluslararası standartlarda bir gönüllülük eğitimi programı olarak kabul gördüğünün resmi tescilidir.</p>
+
+            <h3 style="color: var(--primary); margin-top: 30px;">Birleşmiş Milletler Sürdürülebilir Kalkınma Amaçları</h3>
+            <p>bi’BAK!, Nitelikli Eğitim (SKA 4), Sürdürülebilir Şehirler ve Topluluklar (SKA 11), Amaçlar İçin Ortaklıklar (SKA 17) ve Eşitsizliklerin Azaltılması (SKA 10) hedeflerine doğrudan hizmet etmektedir.</p>
+
+            <h3 style="color: var(--primary); margin-top: 30px; text-align: center;">Değerlerimiz</h3>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; justify-content: center;">
+    <span style="background: var(--primary); color: white; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem;">Farkındalık</span>
+    <span style="background: var(--primary); color: white; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem;">Şeffaflık</span>
+    <span style="background: var(--primary); color: white; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem;">Katılımcılık</span>
+    <span style="background: var(--primary); color: white; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem;">Bilimsellik</span>
+    <span style="background: var(--primary); color: white; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem;">Sürdürülebilirlik</span>
+    <span style="background: var(--primary); color: white; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem;">Gönüllülük</span>
+</div>
+        </div>
+    </section>
 
     <section class="stats-bar">
         <div class="stat-item"><strong>150+</strong><span>Aktif Yardım</span></div>
@@ -650,10 +687,28 @@
         <div class="stat-item"><strong>16</strong><span>İlçe Desteği</span></div>
     </section>
 
-    <section id="vizyon" class="content-section">
-        <h2>Vizyonumuz</h2>
-        <p>Sakarya'da yardımlaşma kültürünü dijitalle harmanlayarak şeffaf, hızlı ve güvenilir bir gönüllülük ağı oluşturuyoruz. Teknolojiyi iyilik için kullanarak her kapıya ulaşmayı amaçlıyoruz.</p>
-    </section>
+    <section id="vizyon-misyon" class="content-section" style="padding: 80px 10%; background: var(--bg-light-sec);">
+    <div style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px;">
+        
+        <div style="background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-top: 5px solid var(--primary);">
+            <h2 style="font-family: 'Montserrat', sans-serif; color: var(--primary); font-size: 2rem; margin-bottom: 20px;">Vizyon</h2>
+            <p style="font-size: 1.1rem; line-height: 1.7; color: #444;">
+                Gençlerin öncülüğünde, veriye dayalı farkındalık ve gönüllülük kültürüyle toplumsal ihtiyaçların görünür kılındığı, Türkiye’ye ve dünyaya ilham veren bir sosyal inovasyon modeli olmak.
+            </p>
+            <p style="font-size: 1rem; line-height: 1.7; color: #666; margin-top: 15px;">
+                bi’BAK!, Sakarya’da başlayan bu hareketin ulusal ve uluslararası ölçekte çoğaltılabilir bir model haline gelmesini; her üniversitenin kendi şehrinin ihtiyaç haritasını çıkardığı, gönüllülüğün akademik müfredatın ayrılmaz bir parçası olduğu bir geleceği hedeflemektedir.
+            </p>
+        </div>
+
+        <div style="background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-top: 5px solid var(--primary);">
+            <h2 style="font-family: 'Montserrat', sans-serif; color: var(--primary); font-size: 2rem; margin-bottom: 20px;">Misyon</h2>
+            <p style="font-size: 1.1rem; line-height: 1.7; color: #444;">
+                Sakarya Üniversitesi öğrencilerinin sahada topladığı verileri dijital bir ihtiyaç haritasına dönüştürerek toplumsal sorunları görünür kılmak; gençleri araştırmacı, duyarlı ve çözüm odaklı bireyler olarak yetiştirmek; gönüllülük bilincini akademik bir çerçevede kurumsallaştırmak ve Birleşmiş Milletler Sürdürülebilir Kalkınma Amaçları doğrultusunda yerel düzeyde somut katkı sağlamaktır.
+            </p>
+        </div>
+
+    </div>
+</section>
 
     <section id="surec" class="content-section" style="background: var(--bg-light-sec); padding: 80px 10%; text-align: center;">
         <h2 style="font-family: 'Montserrat', sans-serif; color: var(--primary); font-size: 2.5rem; margin-bottom: 50px;">
@@ -714,8 +769,8 @@
     <footer id="iletisim" class="footer-section">
         <div class="footer-container">
             <div class="footer-box">
-                <h3 style="font-size: 1.5rem; font-weight: bold;">bi'BAK</h3>
-                <p>Sakarya'da gönüllülük bilincini artırmak ve ihtiyaç sahiplerine daha hızlı ulaşmak için geliştirilmiş yerel bir sosyal sorumluluk projesidir.</p>
+                <h3 style="font-size: 1.5rem; font-weight: bold;">bi'BAK!</h3>
+                <p>Sakarya Üniversitesi Gençlik ve Gönüllülük Dersi Projesidir. UNESCO Kulüpleri Akrediteli Program.</p>
                 <div class="social-links">
                     <a href="#" style="font-size: 1.5rem;"><i class="fa-brands fa-instagram"></i></a>
                     <a href="#" style="font-size: 1.5rem;"><i class="fa-brands fa-twitter"></i></a>
@@ -724,18 +779,19 @@
             <div class="footer-box">
                 <h3>Hızlı Menü</h3>
                 <a href="/">Anasayfa</a>
-                <a href="#vizyon">Vizyonumuz</a>
+                <a href="#hakkimizda">Hakkımızda</a>
+                <a href="#vizyon-misyon">Vizyon & Misyon</a>
                 <a href="#surec">Süreç</a>
-                <a href="#projeler">Projelerimiz</a>
+                <a href="#projelerimiz">Projelerimiz</a>
             </div>
             <div class="footer-box">
                 <h3>İletişim</h3>
                 <p><i class="fa-solid fa-location-dot" style="margin-right: 10px;"></i> Sakarya, Türkiye</p>
-                <p><i class="fa-solid fa-envelope" style="margin-right: 10px;"></i> info@bibak-sakarya.com</p>
+                <p><i class="fa-solid fa-envelope" style="margin-right: 10px;"></i> bibakg5454@gmail.com</p>
             </div>
         </div>
         <div class="footer-bottom">
-            &copy; 2024 bi'BAK Sakarya Gönüllülük Hareketi. Tüm Hakları Saklıdır.
+            &copy; 2024 Tüm Hakları Saklıdır.
         </div>
     </footer>
 
