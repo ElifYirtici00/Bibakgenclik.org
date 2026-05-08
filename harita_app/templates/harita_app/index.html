@@ -10,16 +10,17 @@
 
     <script>
         (function () {
-            // localStorage'dan tema bilgisini al
             const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
 
-
     <link rel="stylesheet" href="{% static 'harita_app/css/harita.css' %}?v=3.0">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
 </head>
 <body class="map-page">
     <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}" />
@@ -71,20 +72,19 @@
             </div>
         </div>
 
-        <input type="text" id="searchInput" class="search-bar" placeholder="İsim veya adres ile ara...">
+        <input type="text" id="searchInput" class="search-bar" placeholder="Mahalle veya isim ara...">
 
         <div class="list-area" id="yasli-listesi">
             {% for kisi in yaslilar %}
             <div class="person-card {{ kisi.renk }}"
                  id="card-{{ kisi.id }}"
-                 onclick="focusOnMap({{ kisi.id }}, {{ kisi.enlem|stringformat:'f' }}, {{ kisi.boylam|stringformat:'f' }}, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.adres|escapejs }}', '{{ kisi.ihtiyac|escapejs }}', '{{ kisi.telefon|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:'Hiç' }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}')">
+                 onclick="focusOnMap({{ kisi.id }}, {{ kisi.enlem|stringformat:'f' }}, {{ kisi.boylam|stringformat:'f' }}, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.ihtiyac|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:'Hiç' }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}')">
                 <div class="card-header">
                     <strong>{{ kisi.ad_soyad }}</strong>
                     <span class="badge {{ kisi.badge }}">{{ kisi.message }}</span>
                 </div>
                 <div class="card-body-text">
-                    <p>📍 {{ kisi.adres }}</p>
-                    <p>📞 {{ kisi.telefon }}</p>
+                    <p>📦 İhtiyaç: {{ kisi.ihtiyac }}</p>
                     <p>🗓️ Son: <span class="visit-date">{{ kisi.son_ziyaret_tarihi|default:"Yok" }}</span></p>
                 </div>
             </div>
@@ -95,21 +95,24 @@
     <div id="map"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
     <script>
-		fetch("/search-yaslilar/")
-			.then(res => res.json())
-			.then(data => {
-				data.results.forEach(k => {
-					// marker oluştur
-					// popup oluştur
-				});
-			});
-		const createZiyaretBaseUrl = "{% url 'create_ziyaret' 0 %}"; //yaşlı id için default 0 koyduk
-        // --- 1. HARİTA BAŞLATMA ---
-        var map = L.map('map').setView([40.73, 30.39], 12);
+        fetch("/search-yaslilar/")
+            .then(res => res.json())
+            .then(data => {
+                data.results.forEach(k => {
+                    // marker oluştur
+                    // popup oluştur
+                });
+            });
+        const createZiyaretBaseUrl = "{% url 'create_ziyaret' 0 %}";
+        const aktifIstekler = {{ aktif_istekler|safe|default:"[]" }};
+// --- 1. HARİTA BAŞLATMA (GÜNCEL: Zoom Sınırı ve Kümeleme) ---
+        // maxZoom: 14 ekleyerek sokak detayına inmeyi engelledik
+        var map = L.map('map', { maxZoom: 14, minZoom: 10 }).setView([40.73, 30.39], 12);
+        var markerCluster = L.markerClusterGroup(); // Kümeleme grubunu burada tanımlıyoruz
 
         function loadMapTiles() {
-            // Mevcut katmanları temizle
             map.eachLayer(function (layer) {
                 if (layer instanceof L.TileLayer) {
                     map.removeLayer(layer);
@@ -123,7 +126,6 @@
                 maxZoom: 20
             }).addTo(map);
 
-            // Harita boyutlarını tam oturması için tazele
             setTimeout(() => { map.invalidateSize(); }, 300);
         }
 
@@ -171,103 +173,91 @@
             setTimeout(() => map.invalidateSize(), 250);
         });
 
-        /* --- 2. ZİYARET KAYDETME ---
-        function ziyaretKaydet(id) {
-            const token = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            if(confirm("Bu ziyaret kaydedilsin mi?")) {
-                fetch("/yardim-kaydet-ajax/", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": token
-                    },
-                    body: JSON.stringify({ "yasli_id": id })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if(data.success) {
-                        if(markers[id]) { markers[id].setStyle({ fillColor: "#238636" }); }
-                        const card = document.getElementById(`card-${id}`);
-                        if(card) {
-                            card.className = `person-card status-green`;
-                            card.querySelector('.badge').className = `badge ${data.new_badge}`;
-                            card.querySelector('.badge').innerText = data.new_status;
-                            card.querySelector('.visit-date').innerText = data.new_date;
-                        }
-                        alert(data.message);
-                        map.closePopup();
-                    } else { alert("Hata: " + data.error); }
-                });
-            }
-        } */
-
-		function getZiyaretUrl(id) {
-			return createZiyaretBaseUrl.replace("0", id);
-		}
-        // --- 3. ODAKLANMA VE POPUP ---
-        function focusOnMap(id, lat, lng, ad_soyad, adres, ihtiyac, telefon, son_ziyaret, color, message, badge) {
-            const targetZoom = 16;
-            const sidebarWidth = document.querySelector('.sidebar')?.offsetWidth || 0;
-            const mapSize = map.getSize();
-            const markerPoint = map.project([lat, lng], targetZoom);
-
-            // Sidebar solda yer kapladığı ve popup marker'ın üstünde açıldığı için
-            // merkezi en baştan kaydırıyoruz; böylece ikinci bir auto-pan olmuyor.
-            const horizontalOffset = Math.max((sidebarWidth / 2) - 110, 70);
-            const verticalOffset = Math.max(mapSize.y * 0.22, 140);
-            const targetCenterPoint = L.point(
-                markerPoint.x - horizontalOffset,
-                markerPoint.y - verticalOffset
-            );
-            const targetCenter = map.unproject(targetCenterPoint, targetZoom);
-
-            map.flyTo(targetCenter, targetZoom, { animate: true, duration: 1.5 });
-
-            if (isMobileLayout()) {
-                setSidebarOpenState(false);
-            }
-
-			const ziyaretAcikMi = color === "red" || color === "orange";
-			let actionElement = ziyaretAcikMi ?
-				`<a href="${getZiyaretUrl(id)}" class="btn-mark-visited">💚 Ziyaret Et</a>` :
-				`<div class="popup-visited-state">✨ Ziyaret Edildi</div>`;
-            var popupHTML = `
-                <div class="custom-popup">
-                    <div class="popup-title-row">
-                        <h3 class="popup-title">${ad_soyad}</h3>
-                    </div>
-                    <div class="popup-badge-row">
-                        <span class="badge ${badge}">${message}</span>
-                    </div>
-                    <div class="popup-details">
-                        <p class="popup-detail-row">
-                            <span class="popup-detail-icon">📍</span>
-                            <span class="popup-detail-text">${adres}</span>
-                        </p>
-                        <p class="popup-detail-row">
-                            <span class="popup-detail-icon">📞</span>
-                            <span class="popup-detail-text">${telefon}</span>
-                        </p>
-                        <p class="popup-detail-row">
-                            <span class="popup-detail-icon">🗓️</span>
-                            <span class="popup-detail-text">Son: ${son_ziyaret}</span>
-                        </p>
-                    </div>
-                    <div class="popup-need-box">${ihtiyac}</div>
-                    ${actionElement}
-                </div>`;
-
-            L.popup({
-                className: 'custom-popup-wrapper',
-                autoPan: false,
-                offset: L.point(0, -8)
-            })
-                .setLatLng([lat, lng])
-                .setContent(popupHTML)
-                .openOn(map);
+        function getZiyaretUrl(id) {
+            return createZiyaretBaseUrl.replace("0", id);
         }
 
-        // --- 4. MARKERLARI ÇİZ ---
+// --- 3. ODAKLANMA VE POPUP (GÜVENLİ & DİNAMİK BUTONLU) ---
+function focusOnMap(id, lat, lng, ad_soyad, ihtiyac, son_ziyaret, color, message, badge) {
+    const targetZoom = 14; 
+    const sidebarWidth = document.querySelector('.sidebar')?.offsetWidth || 0;
+    const mapSize = map.getSize();
+    const markerPoint = map.project([lat, lng], targetZoom);
+
+    const horizontalOffset = Math.max((sidebarWidth / 2) - 110, 70);
+    const verticalOffset = Math.max(mapSize.y * 0.22, 140);
+    const targetCenterPoint = L.point(
+        markerPoint.x - horizontalOffset,
+        markerPoint.y - verticalOffset
+    );
+    const targetCenter = map.unproject(targetCenterPoint, targetZoom);
+
+    map.flyTo(targetCenter, targetZoom, { animate: true, duration: 1.5 });
+
+    if (isMobileLayout()) {
+        setSidebarOpenState(false);
+    }
+
+    // --- YENİ DİNAMİK BUTON MANTIĞI ---
+    let actionElement = "";
+
+    // 1. Durum: Gönüllü zaten istek atmışsa (Onay bekliyorsa)
+    if (typeof aktifIstekler !== 'undefined' && aktifIstekler.includes(id)) {
+        actionElement = `
+            <div style="background: #e67e22; color: white; padding: 6px; border-radius: 5px; text-align: center; margin-bottom: 8px; font-size: 12px; font-weight: bold;">
+                ⏳ İstek Onay Bekliyor
+            </div>
+            <a href="/create-ziyaret/${id}/" class="btn-mark-visited" style="background: #27ae60 !important; border-color: #219150 !important;">
+                ✅ Ziyareti Tamamla
+            </a>`;
+    } 
+    // 2. Durum: Henüz istek atılmamış ve yardım bekleyen biri (Kırmızı/Turuncu)
+    else if (color === "red" || color === "orange") {
+        actionElement = `
+            <a href="/ziyaret-iste/${id}/" class="btn-mark-visited">
+                💚 Ziyaret İsteği Gönder
+            </a>`;
+    } 
+    // 3. Durum: Zaten ziyaret edilmiş veya durumu yeşil olanlar
+    else {
+        actionElement = `<div class="popup-visited-state">✨ Ziyaret Edildi</div>`;
+    }
+
+    // Popup HTML içeriği
+    var popupHTML = `
+        <div class="custom-popup">
+            <div class="popup-title-row">
+                <h3 class="popup-title">${ad_soyad}</h3>
+            </div>
+            <div class="popup-badge-row">
+                <span class="badge ${badge}">${message}</span>
+            </div>
+            <div class="popup-details">
+                <p class="popup-detail-row">
+                    <span class="popup-detail-icon">📍</span>
+                    <span class="popup-detail-text">Mahalle Görünümü (Güvenlik için Adres Gizli)</span>
+                </p>
+                <p class="popup-detail-row">
+                    <span class="popup-detail-icon">🗓️</span>
+                    <span class="popup-detail-text">Son: ${son_ziyaret}</span>
+                </p>
+            </div>
+            <div class="popup-need-box"><b>İhtiyaç:</b> ${ihtiyac}</div>
+            <div class="popup-action-area">
+                ${actionElement}
+            </div>
+        </div>`;
+
+    L.popup({
+        className: 'custom-popup-wrapper',
+        autoPan: false,
+        offset: L.point(0, -8)
+    })
+        .setLatLng([lat, lng])
+        .setContent(popupHTML)
+        .openOn(map);
+}
+        // --- 4. MARKERLARI ÇİZ VE KÜMEYE EKLE ---
         {% for kisi in yaslilar %}
             (function() {
                 var lat = parseFloat("{{ kisi.enlem|stringformat:'f' }}");
@@ -278,16 +268,21 @@
                     color: "#fff",
                     weight: 2,
                     fillOpacity: 0.9
-                }).addTo(map);
+                }); // .addTo(map) kaldırıldı
 
                 markers[{{ kisi.id }}] = marker;
                 marker.on('click', function() {
-                    focusOnMap({{ kisi.id }}, lat, lng, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.adres|escapejs }}', '{{ kisi.ihtiyac|escapejs }}', '{{ kisi.telefon|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:"Yok" }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}');
+                    // GÜVENLİK: adres ve telefon parametreleri buradan da silindi
+                    focusOnMap({{ kisi.id }}, lat, lng, '{{ kisi.ad_soyad|escapejs }}', '{{ kisi.ihtiyac|escapejs }}', '{{ kisi.son_ziyaret_tarihi|default:"Yok" }}', '{{ kisi.color }}', '{{ kisi.message|escapejs }}', '{{ kisi.badge }}');
                 });
+                
+                markerCluster.addLayer(marker); // Marker'ı kümeleme grubuna ekle
             })();
         {% endfor %}
+        
+        map.addLayer(markerCluster); // Tüm kümeyi tek seferde haritaya bas
 
-        // --- 5. ARAMA FONKSİYONU ---
+        // --- 5. GÜVENLİ ARAMA FONKSİYONU ---
         const searchInput = document.getElementById('searchInput');
         searchInput.addEventListener('input', function(e) {
             const query = e.target.value;
@@ -297,18 +292,20 @@
                     const listArea = document.getElementById('yasli-listesi');
                     listArea.innerHTML = "";
                     data.results.forEach(kisi => {
+                        // GÜVENLİK: onclick içindeki sızıntılar temizlendi ve adres satırı silindi
                         listArea.innerHTML += `
-                            <div class="person-card ${kisi.renk}" id="card-${kisi.id}" onclick="focusOnMap(${kisi.id}, ${kisi.enlem}, ${kisi.boylam}, '${kisi.ad_soyad}', '${kisi.adres}', '${kisi.ihtiyac}', '${kisi.telefon}', '${kisi.son_ziyaret_tarihi || 'Yok'}', '${kisi.color}', '${kisi.message}', '${kisi.badge}')">
+                            <div class="person-card ${kisi.renk}" id="card-${kisi.id}" onclick="focusOnMap(${kisi.id}, ${kisi.enlem}, ${kisi.boylam}, '${kisi.ad_soyad}', '${kisi.ihtiyac}', '${kisi.son_ziyaret_tarihi || 'Yok'}', '${kisi.color}', '${kisi.message}', '${kisi.badge}')">
                                 <div class="card-header">
                                     <strong>${kisi.ad_soyad}</strong>
                                     <span class="badge ${kisi.badge}">${kisi.message}</span>
                                 </div>
-                                <div class="card-body-text">📍 ${kisi.adres}</div>
+                                <div class="card-body-text">📦 İhtiyaç: ${kisi.ihtiyac}</div>
                             </div>`;
                     });
                 });
         });
 
+        // Toast bildirimleri ve sidebar başlangıç ayarı (Orijinal kodun korundu)
         document.querySelectorAll('.success-toast').forEach((toast, index) => {
             setTimeout(() => {
                 toast.classList.add('is-visible');

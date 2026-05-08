@@ -9,7 +9,8 @@ from harita_app.views.harita_view import (
     cikis_yap_view, 
     #yardim_kaydet_ajax_view, 
     search_yaslilar,
-    create_ziyaret
+    create_ziyaret,
+    ziyaret_istegi_olustur
 )
 from django.conf import settings # BU SATIRI EKLE
 from django.conf.urls.static import static # BU SATIRI EKLE
@@ -25,10 +26,12 @@ urlpatterns = [
     
     # Map and Functions
     path('harita/', harita_view, name='harita_view'),
-    #path('yardim-kaydet-ajax/', yardim_kaydet_ajax_view, name='yardim_kaydet_ajax'),
     path('search-yaslilar/', search_yaslilar, name='search_yaslilar'),
     path('cikis/', cikis_yap_view, name='cikis_yap'),
-    path('create-ziyaret/<int:yasli_id>/', create_ziyaret, name='create_ziyaret')
+    
+    # Ziyaret Akış Süreçleri
+    path('ziyaret-iste/<int:yasli_id>/', ziyaret_istegi_olustur, name='create_ziyaret_istegi'),
+    path('create-ziyaret/<int:yasli_id>/', create_ziyaret, name='create_ziyaret'),
     #path url i belirtir , create_ziyaret sayfa açıldığında çalışacak fonksiyon , name ise başka yerlerde bu url'ye referans vermek için kullanılır
 ]
 if settings.DEBUG:

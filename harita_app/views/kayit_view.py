@@ -2,7 +2,8 @@
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
-from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.conf import settings
 from harita_app.models.Gonullu import Gonullu
 
 def kayit_view(request):
@@ -12,49 +13,55 @@ def kayit_view(request):
         email = request.POST.get("email")
         tc_no = request.POST.get("tc_no", "").strip()
         motivasyon = request.POST.get("motivasyon")
-        
-        # Telefon formatlama
-        raw_tel = request.POST.get("telefon", "").replace(" ", "").replace("(", "").replace(")", "").replace("-", "")
-        if raw_tel.startswith("0"):
-            telefon = "+90" + raw_tel[1:]
-        elif not raw_tel.startswith("+90") and raw_tel != "":
-            telefon = "+90" + raw_tel
-        else:
-            telefon = raw_tel
 
-        # Eksik alan kontrolü
-        if not (username and password and email and tc_no and telefon):
-            messages.error(request, "Lütfen tüm alanları eksiksiz doldurun!")
-        elif User.objects.filter(username=username).exists():
+        # HTML'den gelen maskeli telefonu temizliyoruz
+        raw_tel = request.POST.get("telefon", "").strip()
+        cleaned_tel = "".join(filter(str.isdigit, raw_tel))
+
+        if len(cleaned_tel) > 13:
+            cleaned_tel = cleaned_tel[-10:]
+        elif len(cleaned_tel) == 10:
+            cleaned_tel = "90" + cleaned_tel
+
+# Kullanıcı adı kontrolü
+        if User.objects.filter(username=username).exists():
             messages.error(request, "Bu kullanıcı adı zaten alınmış!")
-        else:
-            try:
-                # Kullanıcı oluşturma
-                user = User.objects.create_user(username=username, password=password, email=email)
-                
-                # Gönüllü oluşturma
-                yeni_gonullu = Gonullu(
-                    user=user, 
-                    tc_no=tc_no, 
-                    telefon=telefon, 
-                    motivasyon=motivasyon,
-                    edevlet_onayli=False # Admin onaylayana kadar False
-                )
-                yeni_gonullu.full_clean() 
-                yeni_gonullu.save()
+            return render(request, "harita_app/kayit.html")
 
-                # BAŞARI MESAJI
-                messages.success(request, f"Başvurunuz başarıyla alınmıştır, {username}! Admin onayından sonra giriş yapabilirsiniz.")
-                
-                # bekleme.html'e yönlendiriyoruz
-                return render(request, "harita_app/bekleme.html", {"username": username})
+        try:
+            # 1. Kullanıcıyı oluştur ve ANINDA AKTİF ET
+            user = User.objects.create_user(username=username, password=password, email=email)
+            user.is_active = True  # <--- Burayı True yaptık, artık onay beklemiyor.
+            user.save()
 
-            except ValidationError:
-                if 'user' in locals(): user.delete()
-                messages.error(request, "Format hatası: TC veya Telefon geçersiz.")
-            except Exception as e:
-                if 'user' in locals(): user.delete()
-                messages.error(request, "Kayıt sırasında teknik bir hata oluştu.")
+            # 2. Gönüllü profilini otomatik oluştur
+            # edevlet_onayli kısmını da True yapabiliriz ki direkt her yeri görebilsin
+            yeni_gonullu = Gonullu.objects.create(
+                user=user,
+                tc_no=tc_no,
+                telefon=cleaned_tel,
+                motivasyon=motivasyon,
+                edevlet_onayli=True # Kayıt olduğu an yetkili sayıyoruz
+            )
+# 3. YÖNETİCİYE BİLGİ MAİLİ (Sadece haber vermek için, onay için değil)
+            subject = f"Yeni Gönüllü Kaydı: {username}"
+            message = f"Yeni bir gönüllü sisteme kayıt oldu!\n\nKullanıcı: {username}\nTC: {tc_no}\nTel: {raw_tel}"
 
-    # GET durumunda veya hata durumunda formu tekrar yükle
+            send_mail(
+                subject,
+                message,
+                settings.EMAIL_HOST_USER,
+                ['bibakgonullu@gmail.com'],
+                fail_silently=True,
+            )
+
+            # 4. Başarı mesajı ve GİRİŞ sayfasına yönlendirme
+            messages.success(request, f"Kaydınız başarıyla tamamlandı, {username}! Giriş yapabilirsiniz.")
+            return redirect("giris_view") # <--- bekleme.html yerine giriş sayfasına gönderiyoruz
+
+        except Exception as e:
+            if 'user' in locals():
+                user.delete()
+            messages.error(request, "Kayıt sırasında teknik bir hata oluştu.")
+
     return render(request, "harita_app/kayit.html")

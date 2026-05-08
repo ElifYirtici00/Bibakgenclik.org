@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -230,45 +230,48 @@
     </style>
 </head>
 <body>
-    <div class="logo-area">
-    <img src="{% static 'harita_app/images/bibak-logo.png' %}" alt="Logo">
-    <h2>Gonullu Kaydi</h2>
-    <p class="subtitle">Sakarya icin bir adim da sen at.</p>
-</div>
+    <div class="register-container">
+        
+        <div class="logo-area">
+            <img src="{% static 'harita_app/images/bibak-logo.png' %}" alt="Logo">
+            <h2>Gönüllü Kaydı</h2>
+            <p class="subtitle">Sakarya için bir adım da sen at!</p>
+        </div>
 
-{% if messages %}
-    <div style="margin-bottom: 20px; animation: slideDown 0.4s ease-out;">
-        {% for message in messages %}
-            <div style="
-                padding: 12px 15px;
-                border-radius: 8px;
-                margin-bottom: 10px;
-                font-size: 14px;
-                text-align: left;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                {% if message.tags == 'success' %}
-                    background-color: rgba(35, 134, 54, 0.15);
-                    color: var(--success-green);
-                    border: 1px solid var(--success-green);
-                {% else %}
-                    background-color: rgba(229, 62, 62, 0.15);
-                    color: var(--error-red);
-                    border: 1px solid var(--error-red);
-                {% endif %}
-            ">
-                <span>{{ message }}</span>
-                <span onclick="this.parentElement.style.display='none'" style="cursor:pointer; font-weight:bold; margin-left:10px;">&times;</span>
+        {% if messages %}
+            <div style="margin-bottom: 20px; animation: slideDown 0.4s ease-out;">
+                {% for message in messages %}
+                    <div style="
+                        padding: 12px 15px;
+                        border-radius: 8px;
+                        margin-bottom: 10px;
+                        font-size: 14px;
+                        text-align: left;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        {% if message.tags == 'success' %}
+                            background-color: rgba(35, 134, 54, 0.15);
+                            color: var(--success-green);
+                            border: 1px solid var(--success-green);
+                        {% else %}
+                            background-color: rgba(229, 62, 62, 0.15);
+                            color: var(--error-red);
+                            border: 1px solid var(--error-red);
+                        {% endif %}
+                    ">
+                        <span>{{ message }}</span>
+                        <span onclick="this.parentElement.style.display='none'" style="cursor:pointer; font-weight:bold; margin-left:10px;">&times;</span>
+                    </div>
+                {% endfor %}
             </div>
-        {% endfor %}
-    </div>
-{% endif %}
-<form method="POST" id="registerForm">
-    {% csrf_token %}
+        {% endif %}
+
+        <form method="POST" id="registerForm">
+            {% csrf_token %}
 
             <div class="input-group">
-                <input type="text" name="username" placeholder="Kullanici Adi" required>
+                <input type="text" name="username" placeholder="Kullanıcı Adı" required>
             </div>
 
             <div class="input-group">
@@ -276,8 +279,8 @@
             </div>
 
             <div class="input-group">
-                <input type="password" name="password" id="password" placeholder="Sifre" required>
-                <span class="toggle-password" onclick="togglePass()">Goster</span>
+                <input type="password" name="password" id="password" placeholder="Şifre" required>
+                <span class="toggle-password" onclick="togglePass()">Göster</span>
             </div>
 
             <div class="input-group">
@@ -291,20 +294,18 @@
             </div>
 
             <div class="input-group">
-                <textarea name="motivasyon" rows="3" placeholder="Neden gonullu olmak istiyorsunuz?" required></textarea>
+                <textarea name="motivasyon" rows="3" placeholder="Neden gönüllü olmak istiyorsunuz?" required></textarea>
             </div>
 
-            <button type="submit" class="btn-submit">Basvuruyu Tamamla</button>
+            <button type="submit" class="btn-submit">Başvuruyu Tamamla</button>
         </form>
 
         <div class="footer-links">
-            Zaten hesabiniz var mi? <a href="{% url 'giris_view' %}">Giris Yap</a>
+            Zaten hesabınız var mı? <a href="{% url 'giris_view' %}">Giriş Yap</a>
             <br><br>
-            <a href="{% url 'anasayfa' %}">&#8592; Anasayfaya Don</a>
+            <a href="{% url 'anasayfa' %}">&#8592; Anasayfaya Dön</a>
         </div>
-    </div>
-
-    <script>
+    </div> <script>
         (function () {
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark') {
@@ -312,7 +313,6 @@
             }
         })();
 
-        
         // Şifre Göster/Gizle
         function togglePass() {
             const passInput = document.getElementById('password');
