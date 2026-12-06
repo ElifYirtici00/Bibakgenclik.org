@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Başvurunuz Alındı - Sakarya Yardım</title>
-    <script>
+    <script nonce="{{ csp_nonce }}">
         (function () {
             const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
@@ -127,7 +127,7 @@
         <h2>Başvurunuz Alındı!</h2>
         <p>Teşekkürler <strong>{{ username }}</strong>, kaydınız başarıyla oluşturuldu.</p>
         <p>Sakarya Yardım Ekibi profilinizi inceledikten sonra size bir onay e-postası gönderecek. Mail geldikten sonra sisteme giriş yapabilirsiniz.</p>
-        <a href="/" class="btn">Giriş Sayfasına Dön</a>
+        <a href="{% url 'giris_view' %}" class="btn">Giriş Sayfasına Dön</a>
     </div>
 </body>
 </html>

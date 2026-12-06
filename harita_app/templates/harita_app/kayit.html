@@ -261,7 +261,7 @@
                         {% endif %}
                     ">
                         <span>{{ message }}</span>
-                        <span onclick="this.parentElement.style.display='none'" style="cursor:pointer; font-weight:bold; margin-left:10px;">&times;</span>
+                        <span class="dismiss-message" style="cursor:pointer; font-weight:bold; margin-left:10px;">&times;</span>
                     </div>
                 {% endfor %}
             </div>
@@ -271,30 +271,29 @@
             {% csrf_token %}
 
             <div class="input-group">
-                <input type="text" name="username" placeholder="Kullanıcı Adı" required>
+                <input type="text" name="username" maxlength="150" autocomplete="username" placeholder="Kullanıcı Adı" required>
             </div>
 
             <div class="input-group">
-                <input type="email" name="email" placeholder="E-posta Adresiniz" required>
+                <input type="email" name="email" maxlength="254" autocomplete="email" placeholder="E-posta Adresiniz" required>
             </div>
 
             <div class="input-group">
-                <input type="password" name="password" id="password" placeholder="Şifre" required>
-                <span class="toggle-password" onclick="togglePass()">Göster</span>
+                <input type="password" name="password" id="password" maxlength="128" autocomplete="new-password" placeholder="Şifre" required>
+                <span class="toggle-password">Göster</span>
             </div>
 
             <div class="input-group">
-                <input type="text" name="tc_no" id="tc_no" placeholder="T.C. Kimlik No" maxlength="11" required
-                       oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                <input type="text" name="tc_no" id="tc_no" placeholder="T.C. Kimlik No" maxlength="11" inputmode="numeric" required>
                 <div id="tc-error">Gecersiz T.C. Kimlik formati!</div>
             </div>
 
             <div class="input-group">
-                <input type="text" name="telefon" id="phone" placeholder="Telefon (+90 5xx...)" required>
+                <input type="tel" name="telefon" autocomplete="tel" id="phone" placeholder="Telefon (+90 5xx...)" required>
             </div>
 
             <div class="input-group">
-                <textarea name="motivasyon" rows="3" placeholder="Neden gönüllü olmak istiyorsunuz?" required></textarea>
+                <textarea name="motivasyon" rows="3" maxlength="5000" placeholder="Neden gönüllü olmak istiyorsunuz?" required></textarea>
             </div>
 
             <button type="submit" class="btn-submit">Başvuruyu Tamamla</button>
@@ -305,7 +304,7 @@
             <br><br>
             <a href="{% url 'anasayfa' %}">&#8592; Anasayfaya Dön</a>
         </div>
-    </div> <script>
+    </div> <script nonce="{{ csp_nonce }}">
         (function () {
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark') {
@@ -343,7 +342,13 @@
         const tcInput = document.getElementById('tc_no');
         const tcError = document.getElementById('tc-error');
 
+        document.querySelector('.toggle-password').addEventListener('click', togglePass);
+        document.querySelectorAll('.dismiss-message').forEach(button => {
+            button.addEventListener('click', () => { button.parentElement.hidden = true; });
+        });
+
         tcInput.addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
             if (this.value.length === 11) {
                 if (validateTC(this.value)) {
                     this.className = 'valid-tc';
@@ -365,11 +370,12 @@
         });
 
         phoneInput.addEventListener('input', function (e) {
-            let val = e.target.value.replace(/\D/g, '');
-            if (val.length > 2) {
-                let formatted = '+90 ' + val.substring(2, 5) + ' ' + val.substring(5, 8) + ' ' + val.substring(8, 10) + ' ' + val.substring(10, 12);
-                e.target.value = formatted.trim();
-            }
+            const digits = e.target.value.replace(/\D/g, '');
+            if (digits.length === 0) return;
+            const localDigits = digits.startsWith('90') ? digits.slice(2) : digits;
+            const national = localDigits.replace(/^0/, '').slice(0, 10);
+            const parts = [national.slice(0, 3), national.slice(3, 6), national.slice(6, 8), national.slice(8, 10)];
+            e.target.value = ['+90', ...parts.filter(Boolean)].join(' ');
         });
     </script>
 </body>

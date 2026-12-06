@@ -1,0 +1,22 @@
+[Unit]
+Description=Bibakgenclik Django
+After=network.target
+
+[Service]
+User=bibak
+Group=www-data
+WorkingDirectory=/srv/bibak/app
+EnvironmentFile=/etc/bibak/production.env
+RuntimeDirectory=bibak
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStart=/srv/bibak/venv/bin/gunicorn --workers 3 --bind unix:/run/bibak/gunicorn.sock --umask 7 ana_proje.wsgi:application
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/bibak/media
+
+[Install]
+WantedBy=multi-user.target

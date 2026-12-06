@@ -240,6 +240,10 @@
             <h2>bi'<span>BAK</span></h2>
         </div>
 
+        {% for message in messages %}
+        <p role="status">{{ message }}</p>
+        {% endfor %}
+
         {% if hata %}
         <div class="error-box">
             <svg style="width:18px; height:18px; margin-right:10px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -251,8 +255,8 @@
 
         <form method="POST">
             {% csrf_token %}
-            <input type="text" name="username" placeholder="Kullanici Adi" required>
-            <input type="password" name="password" placeholder="Sifre" required>
+            <input type="text" name="username" maxlength="150" autocomplete="username" placeholder="Kullanici Adi" required>
+            <input type="password" name="password" autocomplete="current-password" placeholder="Sifre" required>
             <button type="submit" class="btn-login">Giris Yap</button>
             <a href="{% url 'kayit_view' %}" class="btn-register">Gonullu Olmak Istiyorum</a>
         </form>
@@ -262,7 +266,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ csp_nonce }}">
         // Sayfa yüklenir yüklenmez çalışır
         (function () {
             const savedTheme = localStorage.getItem('theme');

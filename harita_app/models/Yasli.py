@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-from datetime import date
 from django.db import models
+from django.utils import timezone
 from ..validators import validate_tckn  # Arkadaşının eklediği merkezi kontrol
 
 class Yasli(models.Model):
@@ -42,7 +42,7 @@ class Yasli(models.Model):
         if not self.son_ziyaret_tarihi:
             return "red"
         
-        fark = (date.today() - self.son_ziyaret_tarihi).days
+        fark = (timezone.localdate() - self.son_ziyaret_tarihi).days
         if fark <= 3:
             return "green"
         elif fark <= 10:

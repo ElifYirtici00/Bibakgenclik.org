@@ -8,7 +8,7 @@
 
     <link rel="icon" type="image/png" href="{% static 'harita_app/images/fig1.png' %}">
 
-    <script>
+    <script nonce="{{ csp_nonce }}">
         (function () {
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark') {
@@ -608,7 +608,7 @@
                     <a href="#iletisim">İletişim</a>
                 </div>
                 <div class="nav-auth">
-                    <button id="theme-toggle" class="theme-switch" onclick="toggleTheme()">
+                    <button id="theme-toggle" class="theme-switch">
                         <i class="fa-solid fa-moon"></i>
                     </button>
 
@@ -782,7 +782,7 @@
                 <a href="#hakkimizda">Hakkımızda</a>
                 <a href="#vizyon-misyon">Vizyon & Misyon</a>
                 <a href="#surec">Süreç</a>
-                <a href="#projelerimiz">Projelerimiz</a>
+                <a href="#projeler">Projelerimiz</a>
             </div>
             <div class="footer-box">
                 <h3>İletişim</h3>
@@ -795,7 +795,7 @@
         </div>
     </footer>
 
-    <script>
+    <script nonce="{{ csp_nonce }}">
         window.onload = function () {
             const themeBtn = document.querySelector('#theme-toggle i');
             if (document.documentElement.getAttribute('data-theme') === 'dark') {
@@ -833,6 +833,8 @@
         });
 
         window.addEventListener('resize', syncMenuState);
+
+        document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
 
         function toggleTheme() {
             const htmlElement = document.documentElement;

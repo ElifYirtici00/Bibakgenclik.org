@@ -5,7 +5,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>bi'BAK | Ziyaret Kaydı</title>
-	<script>
+	<script nonce="{{ csp_nonce }}">
 		(function () {
 			const savedTheme = localStorage.getItem("theme") || "light";
 			document.documentElement.setAttribute("data-theme", savedTheme);
@@ -33,15 +33,16 @@
 			</div>
 		</div>
 
+		{% if hata %}<p role="alert" class="file-selection-info">{{ hata }}</p>{% endif %}
 		<form method="POST" enctype="multipart/form-data">
 			{% csrf_token %}
 
 			<label style="font-size: 13px; color: var(--text-muted); margin-bottom: -10px;">Duygu ve Düşünceleriniz</label>
-			<textarea name="aciklama" placeholder="Bugün neler yaptınız? Nasıl hissettiniz?" required></textarea>
+			<textarea name="aciklama" maxlength="5000" placeholder="Bugün neler yaptınız? Nasıl hissettiniz?" required>{{ aciklama }}</textarea>
 
 			<label style="font-size: 13px; color: var(--text-muted); margin-bottom: -10px;">Fotoğraf Ekle</label>
 			<input type="file" id="images" name="images" accept="image/*" multiple required>
-			<p class="file-help-text">Yeni dosya seçtiğinizde eskiler korunur. Toplam en fazla 5 fotoğraf ekleyebilirsiniz.</p>
+			<p class="file-help-text">Yeni dosya seçtiğinizde eskiler korunur. En fazla 5 fotoğraf ekleyebilirsiniz (fotoğraf başına 5 MB ve 12 megapiksel).</p>
 			<p id="file-selection-info" class="file-selection-info">Henüz fotoğraf seçilmedi.</p>
 			<ul id="file-selection-list" class="file-selection-list" hidden></ul>
 
@@ -52,7 +53,7 @@
 			</a>
 		</form>
 	</div>
-	<script>
+	<script nonce="{{ csp_nonce }}">
 		const form = document.querySelector("form");
 		const imageInput = document.getElementById("images");
 		const fileInfo = document.getElementById("file-selection-info");

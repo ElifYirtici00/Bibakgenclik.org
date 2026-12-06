@@ -6,7 +6,7 @@ def validate_tckn(value):
         return
     value = str(value)
 
-    if len(value) != 11:
+    if len(value) != 11 or not (value.isascii() and value.isdigit()):
         raise ValidationError("TC Kimlik No 11 haneli olmalidir.")
 
     if value[0] == "0":

@@ -136,8 +136,13 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
 .envrc
-.venv
+.venv*/
 env/
 venv/
 ENV/
@@ -209,10 +214,26 @@ __marimo__/
 .vscode/
 bin/
 obj/
-db.sqlite3
-__pycache__/
-venv/
-env/
 *.user
 media/
 staticfiles/
+
+# Credentials and database backups
+.aws/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.dump.gz
+*.pgdump
+*.backup
+*.sql
+*.sql.gz
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*

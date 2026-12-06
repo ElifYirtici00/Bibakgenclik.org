@@ -1,27 +1,33 @@
 # -*- coding: utf-8 -*-
-from django.conf import settings
-from django.core.mail import send_mail
+from django.db import transaction
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
 from .models.Gonullu import Gonullu
+from .notifications import send_notification
 
 
 @receiver(pre_save, sender=Gonullu)
-def gonullu_onceki_onay_durumunu_sakla(sender, instance, **kwargs):
+def gonullu_onceki_onay_durumunu_sakla(sender, instance, raw, using, update_fields, **kwargs):
+    if raw or (update_fields is not None and "edevlet_onayli" not in update_fields):
+        return
     if not instance.pk:
         instance._onceki_onay_durumu = False
         return
 
     try:
-        onceki_kayit = Gonullu.objects.get(pk=instance.pk)
-        instance._onceki_onay_durumu = onceki_kayit.edevlet_onayli
+        kayitlar = Gonullu.objects.using(using)
+        if transaction.get_connection(using).in_atomic_block:
+            kayitlar = kayitlar.select_for_update()
+        instance._onceki_onay_durumu = kayitlar.values_list("edevlet_onayli", flat=True).get(pk=instance.pk)
     except Gonullu.DoesNotExist:
         instance._onceki_onay_durumu = False
 
 
 @receiver(post_save, sender=Gonullu)
-def onay_maili_gonder(sender, instance, created, **kwargs):
+def onay_maili_gonder(sender, instance, created, raw, using, update_fields, **kwargs):
+    if raw or (update_fields is not None and "edevlet_onayli" not in update_fields):
+        return
     # Mail sadece onay durumu False'tan True'ya gectiginde gonderilir.
     onceki_onay_durumu = getattr(instance, "_onceki_onay_durumu", False)
     if created or onceki_onay_durumu or not instance.edevlet_onayli:
@@ -29,7 +35,6 @@ def onay_maili_gonder(sender, instance, created, **kwargs):
 
     user_email = instance.user.email
     if not user_email:
-        print("--- HATA: Kullanici e-postasi bulunamadi! ---")
         return
 
     subject = "Sakarya Yardım Projesi - Başvurunuz Onaylandı"
@@ -47,8 +52,4 @@ def onay_maili_gonder(sender, instance, created, **kwargs):
         "Gençlik ve Gönüllülük Ekibi"
     )
 
-    try:
-        send_mail(subject, message, settings.EMAIL_HOST_USER, [user_email], fail_silently=False)
-        print(f"--- MAIL GONDERILDI: {user_email} ---")
-    except Exception as e:
-        print(f"--- MAIL HATASI: {str(e)} ---")
+    transaction.on_commit(lambda: send_notification(subject, message, [user_email]), using=using)

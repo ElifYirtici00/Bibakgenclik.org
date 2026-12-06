@@ -686,3 +686,41 @@ body.map-page.sidebar-open {
         justify-content: center;
     }
 }
+
+button.logout-button,
+button.btn-mark-visited {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button.logout-button { width: calc(100% - 28px); }
+button.btn-mark-visited { border: 0; }
+
+@media (max-width: 900px) {
+    button.logout-button { width: calc(100% - 20px); }
+}
+
+.person-marker {
+    border: 2px solid #fff;
+    border-radius: 50%;
+    opacity: 0.9;
+}
+
+.person-marker.status-red { background: red; }
+.person-marker.status-orange { background: orange; }
+.person-marker.status-green { background: green; }
+
+.popup-request-pending {
+    background: #e67e22;
+    color: #fff;
+    padding: 6px;
+    border-radius: 5px;
+    text-align: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.custom-popup .popup-complete-visit {
+    background: #27ae60;
+}

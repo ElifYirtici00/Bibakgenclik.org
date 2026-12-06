@@ -1,30 +1,29 @@
-# -*- coding: utf-8 -*-
 from django.contrib.auth import authenticate, login
 from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_http_methods
 
+from .harita_view import harita_erisimli
+
+
+@sensitive_post_parameters("password")
+@never_cache
+@require_http_methods(["GET", "HEAD", "POST"])
 def giris_view(request):
-    hata = None # Hata mesajini baslangicta bos tanimlayalim
-    
     if request.method == "POST":
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-
-        user = authenticate(request, username=username, password=password)
-        
-        if user is not None:
-            # KRITIK KONTROL: Kullanici onayli mi?
-            if hasattr(user, 'gonullu'):
-                if not user.gonullu.edevlet_onayli:
-                    hata = "Hesabiniz henüz Sakarya Yardim Ekibi tarafindan onaylanmamistir. Lütfen e-postanizi kontrol ediniz."
-                    return render(request, "harita_app/giris.html", {"hata": hata})
-            
-            # Eger onayliysa (veya admin ise) girisi yap
-            login(request, user)
-            return redirect("harita_view")
-            
+        user = authenticate(
+            request,
+            username=request.POST.get("username"),
+            password=request.POST.get("password"),
+        )
+        if user is None:
+            hata = "Girdiğiniz kullanıcı adı veya şifre hatalı. Lütfen tekrar deneyin."
+        elif not user.is_staff and not harita_erisimli(user):
+            hata = "Hesabınız henüz onaylanmamıştır. Lütfen e-postanızı kontrol ediniz."
         else:
-            # Sifre veya kullanici adi yanlissa
-            hata = "Girdiginiz kullanici adi veya sifre hatali. Lütfen tekrar deneyin."
-            return render(request, "harita_app/giris.html", {"hata": hata})
+            login(request, user)
+            return redirect("harita_view" if harita_erisimli(user) else "admin:index")
+        return render(request, "harita_app/giris.html", {"hata": hata})
 
     return render(request, "harita_app/giris.html")
